@@ -14,4 +14,6 @@ android {
 
 dependencies {
     implementation(projects.sumar.sharedApp)
+    // For LocalSystemBarsController, which MainActivity provides to the shared UI.
+    implementation(projects.design.theme)
 }

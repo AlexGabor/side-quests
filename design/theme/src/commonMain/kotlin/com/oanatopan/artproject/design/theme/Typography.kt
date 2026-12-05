@@ -71,6 +71,15 @@ data class Typography(
         fontWeight = FontWeight.Black,
         fontSize = 16.sp,
     ),
+    /**
+     * Longer paragraphs (the intro text). Not in Figma: Archivo Black is a heavy display face that
+     * gets tiring over several lines, so running text uses the platform's regular sans instead.
+     */
+    val reading: TextStyle = TextStyle(
+        fontWeight = FontWeight.Normal,
+        fontSize = 16.sp,
+        lineHeight = 24.sp,
+    ),
     /** Player screen elapsed/remaining timestamps — "Inter Medium" in Figma; see class doc. */
     val timestamp: TextStyle = TextStyle(
         fontWeight = FontWeight.Medium,

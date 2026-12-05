@@ -13,7 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.oanatopan.artproject.design.theme.BackButton
+import com.oanatopan.artproject.design.theme.Res
 import com.oanatopan.artproject.design.theme.SumarTheme
+import com.oanatopan.artproject.design.theme.credits_title
+import org.jetbrains.compose.resources.stringResource
 
 /** Names as listed under "ECHIPA" on the Figma credits screen. */
 private val team = listOf("Ilinca Stihi", "Andrei Pop", "Oana Topan")
@@ -46,7 +49,7 @@ fun CreditsScreen(
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             Text(
-                text = "ECHIPA",
+                text = stringResource(Res.string.credits_title),
                 style = SumarTheme.typography.heading,
                 color = SumarTheme.colors.secondaryAction,
             )

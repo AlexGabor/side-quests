@@ -22,30 +22,38 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.oanatopan.artproject.design.theme.Res
+import com.oanatopan.artproject.design.theme.StatusBarIcons
 import com.oanatopan.artproject.design.theme.SumarTheme
-import com.oanatopan.artproject.design.theme.title_map_background
+import com.oanatopan.artproject.design.theme.journey_map_background
+import com.oanatopan.artproject.design.theme.title_credits
+import com.oanatopan.artproject.design.theme.title_start
+import com.oanatopan.artproject.design.theme.title_subtitle
+import com.oanatopan.artproject.design.theme.title_wordmark
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The app's title screen: wordmark, subtitle, and the START/CREDITS actions, over the full-bleed
- * Bucharest metro map illustration from the Figma file.
+ * constellation map ("Harta Mama Noastra"), the same image the journey screens travel across.
  *
  * Positions below are exact values read from the Figma dev-mode connector: the wordmark sits
  * 61dp below the (real, OS-drawn) status bar rather than being vertically centered, and the two
- * buttons are pinned to the bottom of the screen with a 38dp gap between them. The background
- * image is the exact crop Figma uses here — the whole map scaled to the screen's height and
- * shifted left, per the "HARTA_2" instance's transform on the Start Page frame.
+ * buttons are pinned to the bottom of the screen with a 38dp gap between them. The landscape map
+ * is scaled to the screen's height and centred, which frames Stație 3 and 4 between the wordmark
+ * and the buttons.
  */
 @Composable
 fun TitleScreen(
     onStartClick: () -> Unit,
     onCreditsClick: () -> Unit,
 ) {
+    StatusBarIcons(dark = false)
+
     Box(
         modifier = Modifier.background(SumarTheme.colors.background).fillMaxSize(),
     ) {
         Image(
-            painter = painterResource(Res.drawable.title_map_background),
+            painter = painterResource(Res.drawable.journey_map_background),
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
@@ -60,13 +68,13 @@ fun TitleScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                text = "SUMAR",
+                text = stringResource(Res.string.title_wordmark),
                 style = SumarTheme.typography.title,
                 color = SumarTheme.colors.heading,
                 textAlign = TextAlign.Center,
             )
             Text(
-                text = "(1000 DE SEMNE)",
+                text = stringResource(Res.string.title_subtitle),
                 style = SumarTheme.typography.body,
                 color = SumarTheme.colors.heading,
                 textAlign = TextAlign.Center,
@@ -81,7 +89,7 @@ fun TitleScreen(
             verticalArrangement = Arrangement.spacedBy(38.dp),
         ) {
             TitleButton(
-                text = "START",
+                text = stringResource(Res.string.title_start),
                 background = SumarTheme.colors.primaryAction,
                 cornerRadius = 27.dp,
                 horizontalPadding = 50.dp,
@@ -90,7 +98,7 @@ fun TitleScreen(
                 onClick = onStartClick,
             )
             TitleButton(
-                text = "CREDITS",
+                text = stringResource(Res.string.title_credits),
                 background = SumarTheme.colors.secondaryAction,
                 cornerRadius = 22.dp,
                 horizontalPadding = 20.dp,

@@ -25,6 +25,8 @@ kotlin {
             implementation(projects.sumar.feature.title)
             implementation(projects.sumar.feature.player)
             implementation(projects.sumar.feature.credits)
+            implementation(projects.sumar.feature.journey)
+            implementation(projects.sumar.feature.text)
             implementation(projects.design.theme)
             implementation(projects.design.navigation)
             implementation(libs.compose.material3)

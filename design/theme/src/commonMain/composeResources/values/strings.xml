@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Every piece of text SUMAR shows, in Romanian, the app's only language (so this is the default
+    locale, with no English fallback). Kept in design:theme next to the other shared assets, since
+    every feature module already depends on it and its Res class is public.
+
+    Entries marked "placeholder" are working copy until the team settles the final wording.
+-->
+<resources>
+    <!-- Title screen -->
+    <string name="title_wordmark">SUMAR</string>
+    <string name="title_subtitle">(1000 DE SEMNE)</string>
+    <string name="title_start">START</string>
+    <!-- Figma still says CREDITS in English; ECHIPA or CREDITE are the Romanian candidates. -->
+    <string name="title_credits">CREDITS</string>
+
+    <!-- Intro (text screen after START) - placeholder -->
+    <string name="intro_title">Cum funcționează</string>
+    <string name="intro_body_1">Traseul are 7 stații, legate între ele ca o constelație.</string>
+    <string name="intro_body_2">La fiecare stație, apasă pe play și ascultă povestea locului.</string>
+    <string name="intro_body_3">Când înregistrarea se termină, apasă „Următoarea stație” și harta te duce mai departe, pe linie, până la stația următoare.</string>
+    <string name="intro_body_4">(Text provizoriu: textul final va fi scris de echipă.)</string>
+    <string name="intro_continue">Începe traseul</string>
+
+    <!-- Journey: station titles (match the labels baked into the map) -->
+    <string name="station_title_1">Stație 1</string>
+    <string name="station_title_2">Stație 2</string>
+    <string name="station_title_3">Stație 3</string>
+    <string name="station_title_4">Stație 4</string>
+    <string name="station_title_5">Stație 5</string>
+    <string name="station_title_6">Stație 6</string>
+    <string name="station_title_7">Stație 7</string>
+
+    <!-- Journey: post-audio button - placeholder -->
+    <string name="post_audio_next">Următoarea stație</string>
+    <string name="post_audio_finish">Încheie traseul</string>
+
+    <!-- Credits -->
+    <string name="credits_title">ECHIPA</string>
+
+    <!-- Screen-reader labels -->
+    <string name="cd_back">Înapoi</string>
+    <string name="cd_play">Redă</string>
+    <string name="cd_pause">Pauză</string>
+    <string name="cd_previous">Anterior</string>
+    <string name="cd_next">Următorul</string>
+</resources>
