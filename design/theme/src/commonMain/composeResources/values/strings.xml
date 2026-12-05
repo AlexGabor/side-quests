@@ -14,6 +14,11 @@
     <!-- Figma still says CREDITS in English; ECHIPA or CREDITE are the Romanian candidates. -->
     <string name="title_credits">CREDITS</string>
 
+    <!-- Start/Continue choice, shown instead of the title when a journey was left unfinished - placeholder -->
+    <string name="resume_continue">CONTINUĂ</string>
+    <string name="resume_restart">DE LA ÎNCEPUT</string>
+    <string name="resume_last_stop">Ultima oprire: %1$s</string>
+
     <!-- Intro (text screen after START) - placeholder -->
     <string name="intro_title">Cum funcționează</string>
     <string name="intro_body_1">Traseul are 7 stații, legate între ele ca o constelație.</string>

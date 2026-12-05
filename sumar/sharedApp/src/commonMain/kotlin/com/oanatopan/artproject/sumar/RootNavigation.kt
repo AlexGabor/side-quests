@@ -1,19 +1,26 @@
 package com.oanatopan.artproject.sumar
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import com.alexgabor.design.navigation.RisoNavigation
 import com.alexgabor.design.navigation.rememberDeepLinkedBackStack
+import com.oanatopan.artproject.sumar.audio.AudioPlayerFactory
 import com.oanatopan.artproject.sumar.feature.credits.CreditsScreen
+import com.oanatopan.artproject.sumar.feature.journey.JourneyProgress
 import com.oanatopan.artproject.sumar.feature.journey.JourneyScreen
+import com.oanatopan.artproject.sumar.feature.journey.stationTitle
 import com.oanatopan.artproject.sumar.feature.text.IntroScreen
 import com.oanatopan.artproject.sumar.feature.title.TitleScreen
 import kotlinx.serialization.Serializable
+import org.jetbrains.compose.resources.stringResource
 
 /**
- * Title → Intro → Journey → Credits. `RisoNavigation` is `design:navigation`'s generic NavDisplay
- * wrapper (not tied to the Riso theme despite the name). No SUMAR deep links yet.
+ * Title → Intro → Journey → Credits, or Title → Journey to continue a saved journey.
+ * `RisoNavigation` is `design:navigation`'s generic NavDisplay wrapper (not tied to the Riso theme
+ * despite the name). No SUMAR deep links yet.
  */
 @Serializable
 internal sealed interface RootDestination : NavKey {
@@ -23,13 +30,35 @@ internal sealed interface RootDestination : NavKey {
     @Serializable data object Credits : RootDestination
 }
 
+/**
+ * The journey is saved in [progressStore] as it goes. While one is saved, the title screen offers
+ * CONTINUĂ (straight back into it) and DE LA ÎNCEPUT (the intro, like START) instead of START.
+ * A journey begun from the intro replaces the saved one; reaching the end clears it.
+ */
 @Composable
-fun RootNavigation() {
+fun RootNavigation(progressStore: ProgressStore, audioPlayers: AudioPlayerFactory) {
     val nav = rememberDeepLinkedBackStack(RootDestination.serializer()) { listOf(RootDestination.Title) }
     val backStack = nav.backStack
 
+    // The saved journey as state, so the title screen always shows what is saved right now,
+    // including on the way back from the journey. Only the title screen reads it, so the
+    // once-a-second updates while audio plays don't recompose anything else.
+    val saved = remember { mutableStateOf(progressStore.load()) }
+    val saveProgress = { progress: JourneyProgress ->
+        progressStore.save(progress)
+        saved.value = progress
+    }
+    val clearProgress = {
+        progressStore.clear()
+        saved.value = null
+    }
+
     // Never pop the last screen: a double-tap on back would otherwise leave nothing to show.
     val goBack = { if (backStack.size > 1) backStack.removeLastOrNull() }
+    // From Title only while it's on top, so a double-tap can't stack the same screen twice.
+    val openFromTitle = { next: RootDestination ->
+        if (backStack.last() == RootDestination.Title) backStack.add(next)
+    }
     // Intro → Journey and Journey → Credits replace the top screen, so back skips past it to Title.
     val replaceTop = { next: RootDestination -> backStack[backStack.lastIndex] = next }
 
@@ -38,15 +67,34 @@ fun RootNavigation() {
         entryProvider = entryProvider {
             entry<RootDestination.Title> {
                 TitleScreen(
-                    onStartClick = { backStack.add(RootDestination.Intro) },
-                    onCreditsClick = { backStack.add(RootDestination.Credits) },
+                    resumeAt = saved.value?.let { stringResource(it.stationTitle) },
+                    onContinueClick = { openFromTitle(RootDestination.Journey) },
+                    // START, or DE LA ÎNCEPUT while a journey is saved: the saved one stays until the
+                    // new one actually begins, so backing out of the intro still offers CONTINUĂ.
+                    onStartClick = { openFromTitle(RootDestination.Intro) },
+                    onCreditsClick = { openFromTitle(RootDestination.Credits) },
                 )
             }
             entry<RootDestination.Intro> {
-                IntroScreen(onBackClick = goBack, onContinueClick = { replaceTop(RootDestination.Journey) })
+                IntroScreen(
+                    onBackClick = goBack,
+                    onContinueClick = {
+                        clearProgress() // a new journey, from Stație 1
+                        replaceTop(RootDestination.Journey)
+                    },
+                )
             }
             entry<RootDestination.Journey> {
-                JourneyScreen(onBackClick = goBack, onFinish = { replaceTop(RootDestination.Credits) })
+                JourneyScreen(
+                    audioPlayers = audioPlayers,
+                    startFrom = remember { progressStore.load() ?: JourneyProgress() },
+                    onProgressChange = saveProgress,
+                    onBackClick = goBack,
+                    onFinish = {
+                        clearProgress() // the end of the route: nothing left to continue
+                        replaceTop(RootDestination.Credits)
+                    },
+                )
             }
             entry<RootDestination.Credits> {
                 CreditsScreen(onBackClick = goBack)

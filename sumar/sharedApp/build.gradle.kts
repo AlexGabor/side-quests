@@ -25,7 +25,11 @@ kotlin {
             implementation(projects.sumar.feature.title)
             implementation(projects.sumar.feature.player)
             implementation(projects.sumar.feature.credits)
-            implementation(projects.sumar.feature.journey)
+            // api: ProgressStore, which the platform apps implement or construct, speaks in the
+            // journey module's JourneyProgress.
+            api(projects.sumar.feature.journey)
+            // api: App() takes an AudioPlayerFactory, which the platform apps build.
+            api(projects.sumar.audio)
             implementation(projects.sumar.feature.text)
             implementation(projects.design.theme)
             implementation(projects.design.navigation)

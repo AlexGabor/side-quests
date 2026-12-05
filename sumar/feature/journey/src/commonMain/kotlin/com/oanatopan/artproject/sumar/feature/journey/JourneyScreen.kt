@@ -30,8 +30,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -46,7 +48,9 @@ import com.oanatopan.artproject.design.theme.SumarTheme
 import com.oanatopan.artproject.design.theme.journey_map_background
 import com.oanatopan.artproject.design.theme.post_audio_finish
 import com.oanatopan.artproject.design.theme.post_audio_next
-import com.oanatopan.artproject.sumar.feature.player.AudioBar
+import com.oanatopan.artproject.sumar.audio.AudioPlayerFactory
+import com.oanatopan.artproject.sumar.audio.PreviewAudioPlayer
+import com.oanatopan.artproject.sumar.audio.rememberAudioPlayer
 import org.jetbrains.compose.resources.imageResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -62,20 +66,34 @@ private val TrackEasing = CubicBezierEasing(0.65f, 0f, 0.35f, 1f)
 /**
  * The audio screen, the post-audio screen and the ride between stations, kept as one destination
  * so the map is a single image the camera glides across, not two screens crossfading.
+ *
+ * Opens at [startFrom] and reports every change of place through [onProgressChange], so the
+ * journey can be saved and picked up again after the app is closed.
+ *
+ * Each station's recording plays through one player made by [audioPlayers], kept for as long as
+ * this screen is shown and released when the visitor leaves it.
  */
 @Composable
 fun JourneyScreen(
+    audioPlayers: AudioPlayerFactory,
     onBackClick: () -> Unit,
     onFinish: () -> Unit,
+    startFrom: JourneyProgress = JourneyProgress(),
+    onProgressChange: (JourneyProgress) -> Unit = {},
 ) {
-    var station by rememberSaveable { mutableIntStateOf(0) }
-    var phase by rememberSaveable { mutableStateOf(JourneyPhase.Listening) }
+    var station by rememberSaveable { mutableIntStateOf(startFrom.station.coerceIn(route.indices)) }
+    var phase by rememberSaveable {
+        mutableStateOf(if (startFrom.audioFinished) JourneyPhase.Finished else JourneyPhase.Listening)
+    }
+    // Seconds into the current station's audio, so a track resumes where it stopped.
+    var audioSeconds by rememberSaveable { mutableIntStateOf(startFrom.audioSeconds) }
     // Where the train is along the route, in stations (2.5 = halfway from Stație 3 to Stație 4).
     // Equal to `station` except mid-ride, and the map is drawn from it, so a ride can't start or
     // end on a stale frame.
     val position = remember { Animatable(station.toFloat()) }
     val arrivalPulse = remember { Animatable(1f) }
     val map = imageResource(Res.drawable.journey_map_background)
+    val player = rememberAudioPlayer(audioPlayers)
 
     StatusBarIcons(dark = false)
 
@@ -84,8 +102,21 @@ fun JourneyScreen(
             position.snapTo(station.toFloat()) // already there; only guards against drift
             position.animateTo(station + 1f, tween(rideDurationMillis(station), easing = TrackEasing))
             station++
+            audioSeconds = 0
             phase = JourneyPhase.Listening
         }
+    }
+    // Reported on every change, so closing the app at any moment loses nothing. A ride counts as
+    // already arrived: closed mid-ride, the app reopens at the next station.
+    val reportProgress by rememberUpdatedState(onProgressChange)
+    LaunchedEffect(Unit) {
+        snapshotFlow {
+            if (phase == JourneyPhase.Riding) {
+                JourneyProgress(station = station + 1)
+            } else {
+                JourneyProgress(station, audioFinished = phase == JourneyPhase.Finished, audioSeconds = audioSeconds)
+            }
+        }.collect { reportProgress(it) }
     }
     LaunchedEffect(station) {
         arrivalPulse.snapTo(0f)
@@ -143,7 +174,11 @@ fun JourneyScreen(
         ) { current ->
             val panel = Modifier.fillMaxWidth().height(BottomPanelHeight)
             when (current) {
-                JourneyPhase.Listening -> AudioBar(
+                JourneyPhase.Listening -> StationAudioBar(
+                    player = player,
+                    track = route[station].audio,
+                    startAtSeconds = audioSeconds,
+                    onPositionChange = { audioSeconds = it },
                     onCompleted = { phase = JourneyPhase.Finished },
                     modifier = panel,
                 )
@@ -172,6 +207,6 @@ fun JourneyScreen(
 @Composable
 private fun JourneyScreenPreview() {
     SumarTheme {
-        JourneyScreen(onBackClick = {}, onFinish = {})
+        JourneyScreen(audioPlayers = PreviewAudioPlayer.Factory, onBackClick = {}, onFinish = {})
     }
 }

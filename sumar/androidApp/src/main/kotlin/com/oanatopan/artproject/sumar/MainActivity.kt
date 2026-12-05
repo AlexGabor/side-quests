@@ -10,6 +10,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.view.WindowCompat
 import com.oanatopan.artproject.design.theme.LocalSystemBarsController
 import com.oanatopan.artproject.design.theme.SystemBarsController
+import com.oanatopan.artproject.sumar.audio.AudioPlayerFactory
+import com.oanatopan.artproject.sumar.audio.ExoAudioPlayer
+import com.oanatopan.artproject.sumar.audio.PreviewAudioPlayer
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -19,10 +22,12 @@ class MainActivity : ComponentActivity() {
         val insets = WindowCompat.getInsetsController(window, window.decorView)
         insets.isAppearanceLightStatusBars = true // dark icons, for the cream screens
         val systemBars = SystemBarsController { dark -> insets.isAppearanceLightStatusBars = dark }
+        val progressStore = SharedPreferencesProgressStore(applicationContext)
+        val audioPlayers = AudioPlayerFactory { ExoAudioPlayer(applicationContext) }
 
         setContent {
             CompositionLocalProvider(LocalSystemBarsController provides systemBars) {
-                App()
+                App(progressStore, audioPlayers)
             }
         }
     }
@@ -31,5 +36,5 @@ class MainActivity : ComponentActivity() {
 @Preview
 @Composable
 fun AppAndroidPreview() {
-    App()
+    App(InMemoryProgressStore(), PreviewAudioPlayer.Factory)
 }
