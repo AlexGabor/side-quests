@@ -28,6 +28,7 @@ import com.oanatopan.artproject.design.theme.resume_continue
 import com.oanatopan.artproject.design.theme.resume_last_stop
 import com.oanatopan.artproject.design.theme.resume_restart
 import com.oanatopan.artproject.design.theme.station_title_3
+import com.oanatopan.artproject.design.theme.title_announcements
 import com.oanatopan.artproject.design.theme.title_credits
 import com.oanatopan.artproject.design.theme.title_start
 import com.oanatopan.artproject.design.theme.title_subtitle
@@ -44,6 +45,8 @@ import org.jetbrains.compose.resources.stringResource
  * button, with where it picks up above it, and DE LA ÎNCEPUT, which starts over just as START
  * does. No Figma frame for that state yet.
  *
+ * ANUNȚURI (teal, above CREDITS, in both states) opens the announcements. Not in Figma either.
+ *
  * Positions below are exact values read from the Figma dev-mode connector: the wordmark sits
  * 61dp below the (real, OS-drawn) status bar rather than being vertically centered, and the
  * buttons are pinned to the bottom of the screen with a 38dp gap between them. The landscape map
@@ -54,6 +57,7 @@ import org.jetbrains.compose.resources.stringResource
 fun TitleScreen(
     onStartClick: () -> Unit,
     onCreditsClick: () -> Unit,
+    onAnnouncementsClick: () -> Unit,
     resumeAt: String? = null,
     onContinueClick: () -> Unit = {},
 ) {
@@ -100,7 +104,6 @@ fun TitleScreen(
         ) {
             if (resumeAt == null) {
                 TitleButton(text = stringResource(Res.string.title_start), primary = true, onClick = onStartClick)
-                TitleButton(text = stringResource(Res.string.title_credits), primary = false, onClick = onCreditsClick)
             } else {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -115,13 +118,16 @@ fun TitleScreen(
                     )
                     TitleButton(text = stringResource(Res.string.resume_continue), primary = true, onClick = onContinueClick)
                 }
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
+            }
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                if (resumeAt != null) {
                     TitleButton(text = stringResource(Res.string.resume_restart), primary = false, onClick = onStartClick)
-                    TitleButton(text = stringResource(Res.string.title_credits), primary = false, onClick = onCreditsClick)
                 }
+                TitleButton(text = stringResource(Res.string.title_announcements), primary = false, onClick = onAnnouncementsClick)
+                TitleButton(text = stringResource(Res.string.title_credits), primary = false, onClick = onCreditsClick)
             }
         }
     }
@@ -159,7 +165,7 @@ private fun TitleButton(
 @Composable
 private fun TitleScreenPreview() {
     SumarTheme {
-        TitleScreen(onStartClick = {}, onCreditsClick = {})
+        TitleScreen(onStartClick = {}, onCreditsClick = {}, onAnnouncementsClick = {})
     }
 }
 
@@ -170,6 +176,7 @@ private fun TitleScreenWithSavedJourneyPreview() {
         TitleScreen(
             onStartClick = {},
             onCreditsClick = {},
+            onAnnouncementsClick = {},
             resumeAt = stringResource(Res.string.station_title_3),
         )
     }

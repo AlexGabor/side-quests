@@ -31,6 +31,7 @@ kotlin {
             // api: App() takes an AudioPlayerFactory, which the platform apps build.
             api(projects.sumar.audio)
             implementation(projects.sumar.feature.text)
+            implementation(projects.sumar.feature.announcements)
             implementation(projects.design.theme)
             implementation(projects.design.navigation)
             implementation(libs.compose.material3)

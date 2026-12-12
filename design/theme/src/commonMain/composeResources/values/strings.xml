@@ -19,6 +19,10 @@
     <string name="resume_restart">DE LA ÎNCEPUT</string>
     <string name="resume_last_stop">Ultima oprire: %1$s</string>
 
+    <!-- Announcements: the title screen's button, then the list's heading - placeholder -->
+    <string name="title_announcements">ANUNȚURI</string>
+    <string name="announcements_title">Anunțuri</string>
+
     <!-- Intro (text screen after START) - placeholder -->
     <string name="intro_title">Cum funcționează</string>
     <string name="intro_body_1">Traseul are 7 stații, legate între ele ca o constelație.</string>
@@ -49,4 +53,6 @@
     <string name="cd_pause">Pauză</string>
     <string name="cd_previous">Anterior</string>
     <string name="cd_next">Următorul</string>
+    <string name="cd_expand">Deschide</string>
+    <string name="cd_collapse">Închide</string>
 </resources>

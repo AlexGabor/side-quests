@@ -57,9 +57,7 @@ fun AudioBar(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         LinearProgressIndicator(
-            progress = {
-                if (durationSeconds > 0) (positionSeconds / durationSeconds.toFloat()).coerceIn(0f, 1f) else 0f
-            },
+            progress = { progressFraction(positionSeconds, durationSeconds) },
             modifier = Modifier.fillMaxWidth(),
             color = SumarTheme.colors.secondaryAction,
             trackColor = Color.White, // Figma's unfilled track is plain white.
@@ -99,9 +97,13 @@ fun AudioBar(
     }
 }
 
+/** How much of the progress line is filled, 0 to 1. */
+internal fun progressFraction(positionSeconds: Int, durationSeconds: Int): Float =
+    if (durationSeconds > 0) (positionSeconds / durationSeconds.toFloat()).coerceIn(0f, 1f) else 0f
+
 /** m:ss, e.g. 3:45. */
 @Composable
-private fun Timestamp(seconds: Int) {
+internal fun Timestamp(seconds: Int) {
     Text(
         text = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}",
         style = SumarTheme.typography.timestamp,

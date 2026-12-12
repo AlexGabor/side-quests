@@ -8,6 +8,7 @@ import androidx.navigation3.runtime.entryProvider
 import com.alexgabor.design.navigation.RisoNavigation
 import com.alexgabor.design.navigation.rememberDeepLinkedBackStack
 import com.oanatopan.artproject.sumar.audio.AudioPlayerFactory
+import com.oanatopan.artproject.sumar.feature.announcements.AnnouncementsScreen
 import com.oanatopan.artproject.sumar.feature.credits.CreditsScreen
 import com.oanatopan.artproject.sumar.feature.journey.JourneyProgress
 import com.oanatopan.artproject.sumar.feature.journey.JourneyScreen
@@ -19,6 +20,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * Title → Intro → Journey → Credits, or Title → Journey to continue a saved journey.
+ * Title → Announcements and Title → Credits are side trips that back returns from.
  * `RisoNavigation` is `design:navigation`'s generic NavDisplay wrapper (not tied to the Riso theme
  * despite the name). No SUMAR deep links yet.
  */
@@ -28,6 +30,7 @@ internal sealed interface RootDestination : NavKey {
     @Serializable data object Intro : RootDestination
     @Serializable data object Journey : RootDestination
     @Serializable data object Credits : RootDestination
+    @Serializable data object Announcements : RootDestination
 }
 
 /**
@@ -73,6 +76,7 @@ fun RootNavigation(progressStore: ProgressStore, audioPlayers: AudioPlayerFactor
                     // new one actually begins, so backing out of the intro still offers CONTINUĂ.
                     onStartClick = { openFromTitle(RootDestination.Intro) },
                     onCreditsClick = { openFromTitle(RootDestination.Credits) },
+                    onAnnouncementsClick = { openFromTitle(RootDestination.Announcements) },
                 )
             }
             entry<RootDestination.Intro> {
@@ -98,6 +102,9 @@ fun RootNavigation(progressStore: ProgressStore, audioPlayers: AudioPlayerFactor
             }
             entry<RootDestination.Credits> {
                 CreditsScreen(onBackClick = goBack)
+            }
+            entry<RootDestination.Announcements> {
+                AnnouncementsScreen(audioPlayers = audioPlayers, onBackClick = goBack)
             }
         },
     )
