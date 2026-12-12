@@ -4,6 +4,8 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -39,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
@@ -67,6 +70,15 @@ private val BottomPanelHeight = 164.dp
 
 /** Ease-in-out, like a train pulling away and braking into the next station. */
 private val TrackEasing = CubicBezierEasing(0.65f, 0f, 0.35f, 1f)
+
+/** One breath of the glow from a listening station, in or out; a full cycle is twice this. */
+private const val GlowBreathMillis = 1400
+
+/** How faint the glow gets between breaths, as a share of its fullest. */
+private const val GlowDim = 0.35f
+
+/** A gentle sine-like ease, so the glow swells and fades without a visible turn. */
+private val GlowEasing = CubicBezierEasing(0.37f, 0f, 0.63f, 1f)
 
 /**
  * The audio screen, the post-audio screen and the ride between stations, kept as one destination
@@ -101,6 +113,7 @@ fun JourneyScreen(
     // end on a stale frame.
     val position = remember { Animatable(station.toFloat()) }
     val arrivalPulse = remember { Animatable(1f) }
+    val stationGlow = remember { Animatable(0f) }
     val map = imageResource(Res.drawable.journey_map_background)
     val player = rememberAudioPlayer(audioPlayers)
 
@@ -127,15 +140,38 @@ fun JourneyScreen(
             }
         }.collect { reportProgress(it) }
     }
-    LaunchedEffect(station) {
+    // On a station's screen (on arrival, or when the journey opens on one): a ring pulses out once,
+    // then light fades in from the middle of the station and breathes until its audio has finished.
+    val listening = phase == JourneyPhase.Listening
+    LaunchedEffect(station, listening) {
+        stationGlow.snapTo(0f)
+        if (!listening) return@LaunchedEffect
         arrivalPulse.snapTo(0f)
         arrivalPulse.animateTo(1f, tween(600))
+        // With Android's "Remove animations" on, a steady glow instead of one that would flicker.
+        if (coroutineContext[MotionDurationScale]?.scaleFactor == 0f) {
+            stationGlow.snapTo(1f)
+            return@LaunchedEffect
+        }
+        stationGlow.animateTo(1f, tween(GlowBreathMillis, easing = GlowEasing))
+        stationGlow.animateTo(
+            GlowDim,
+            infiniteRepeatable(tween(GlowBreathMillis, easing = GlowEasing), RepeatMode.Reverse),
+        )
     }
 
     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
         Spacer(
             modifier = Modifier.fillMaxSize().drawBehind {
-                drawJourneyMap(map, station, position.value, phase, arrivalPulse.value, BottomPanelHeight.toPx())
+                drawJourneyMap(
+                    map = map,
+                    station = station,
+                    position = position.value,
+                    phase = phase,
+                    arrivalPulse = arrivalPulse.value,
+                    stationGlow = stationGlow.value,
+                    bottomPanelHeight = BottomPanelHeight.toPx(),
+                )
             },
         )
 

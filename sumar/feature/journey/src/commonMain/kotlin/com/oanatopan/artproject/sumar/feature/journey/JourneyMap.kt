@@ -15,11 +15,19 @@ import kotlin.math.sin
 /** Outer radius of a station ring in the art, in map units. */
 private const val RingRadius = 22f
 
+/** Radius of the dark centre of a station ring in the art, in map units (measured on all seven). */
+private const val HoleRadius = 9.2f
+
+/** How far the glow from a listening station reaches at its faintest and its fullest, in map units. */
+private const val GlowReachMin = 26f
+private const val GlowReachMax = 46f
+
 /**
  * Draws the map with the camera on a "train" dot at [position] along the route, counted in
  * stations: 0 is Stație 1, 2.5 is halfway from Stație 3 to Stație 4. Mid-hop the view zooms out a
  * little. Plus the overlays for [phase]: the trail from [station] to the train, the glow on a
- * finished station and the pulse on arrival.
+ * finished station, the pulse on arrival and, after it, the light that breathes out from the middle
+ * of the station while its audio is on ([stationGlow], 0 = none, 1 = fullest).
  *
  * The camera depends on [position] alone, which is always exactly where the ride is. So no frame
  * can show a value left over from an earlier ride, however a device orders frames and coroutines.
@@ -34,6 +42,7 @@ internal fun DrawScope.drawJourneyMap(
     position: Float,
     phase: JourneyPhase,
     arrivalPulse: Float,
+    stationGlow: Float,
     bottomPanelHeight: Float,
 ) {
     val from = route[station].position
@@ -76,15 +85,42 @@ internal fun DrawScope.drawJourneyMap(
             drawCircle(Color.White, 7 * unit, screen(train))
         }
         JourneyPhase.Finished -> drawHalo(screen(from), 44 * unit, alpha = 0.45f)
-        JourneyPhase.Listening -> if (arrivalPulse < 1f) {
-            drawCircle(
-                color = Color.White.copy(alpha = 1f - arrivalPulse),
-                radius = RingRadius * (1f + arrivalPulse) * unit,
-                center = screen(from),
-                style = Stroke(3 * unit),
-            )
+        JourneyPhase.Listening -> {
+            if (stationGlow > 0f) drawStationGlow(screen(from), unit, stationGlow)
+            if (arrivalPulse < 1f) {
+                drawCircle(
+                    color = Color.White.copy(alpha = 1f - arrivalPulse),
+                    radius = RingRadius * (1f + arrivalPulse) * unit,
+                    center = screen(from),
+                    style = Stroke(3 * unit),
+                )
+            }
         }
     }
+}
+
+/**
+ * Light coming from the middle of the station at [center]: brightest in the ring's dark centre,
+ * softer past the ring, fading out by [GlowReachMin]–[GlowReachMax]. [strength], from 0 (none) to
+ * 1 (fullest), sets both how bright it is and how far it reaches.
+ */
+private fun DrawScope.drawStationGlow(center: Offset, unit: Float, strength: Float) {
+    val radius = (GlowReachMin + (GlowReachMax - GlowReachMin) * strength) * unit
+    fun white(alpha: Float) = Color.White.copy(alpha = alpha * strength)
+    drawCircle(
+        // Fades to clear white, not Color.Transparent (clear black): Android blends gradient
+        // colours unpremultiplied, so fading to black would grey the glow and dull the ring.
+        brush = Brush.radialGradient(
+            0f to white(0.8f),
+            HoleRadius * unit / radius to white(0.35f),
+            RingRadius * unit / radius to white(0.3f),
+            1f to white(0f),
+            center = center,
+            radius = radius,
+        ),
+        radius = radius,
+        center = center,
+    )
 }
 
 private fun DrawScope.drawHalo(center: Offset, radius: Float, alpha: Float) = drawCircle(
