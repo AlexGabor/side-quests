@@ -20,7 +20,8 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * Title → Intro → Journey → Credits, or Title → Journey to continue a saved journey.
- * Title → Announcements and Title → Credits are side trips that back returns from.
+ * Title → Announcements, Title → Credits and (from the last station) Journey → Announcements are
+ * side trips that back returns from.
  * `RisoNavigation` is `design:navigation`'s generic NavDisplay wrapper (not tied to the Riso theme
  * despite the name). No SUMAR deep links yet.
  */
@@ -58,10 +59,11 @@ fun RootNavigation(progressStore: ProgressStore, audioPlayers: AudioPlayerFactor
 
     // Never pop the last screen: a double-tap on back would otherwise leave nothing to show.
     val goBack = { if (backStack.size > 1) backStack.removeLastOrNull() }
-    // From Title only while it's on top, so a double-tap can't stack the same screen twice.
-    val openFromTitle = { next: RootDestination ->
-        if (backStack.last() == RootDestination.Title) backStack.add(next)
+    // Only from the screen on top, so a double-tap can't stack the same screen twice.
+    val open = { from: RootDestination, next: RootDestination ->
+        if (backStack.last() == from) backStack.add(next)
     }
+    val openFromTitle = { next: RootDestination -> open(RootDestination.Title, next) }
     // Intro → Journey and Journey → Credits replace the top screen, so back skips past it to Title.
     val replaceTop = { next: RootDestination -> backStack[backStack.lastIndex] = next }
 
@@ -94,6 +96,8 @@ fun RootNavigation(progressStore: ProgressStore, audioPlayers: AudioPlayerFactor
                     startFrom = remember { progressStore.load() ?: JourneyProgress() },
                     onProgressChange = saveProgress,
                     onBackClick = goBack,
+                    // The journey stays underneath; back returns to the last station.
+                    onAnnouncementsClick = { open(RootDestination.Journey, RootDestination.Announcements) },
                     onFinish = {
                         clearProgress() // the end of the route: nothing left to continue
                         replaceTop(RootDestination.Credits)

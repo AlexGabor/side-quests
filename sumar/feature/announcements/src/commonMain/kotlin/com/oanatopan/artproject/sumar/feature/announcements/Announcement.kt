@@ -10,13 +10,25 @@ data class Announcement(
     val id: String,
     /** When it was published, shown as it is, e.g. "12 decembrie 2026, 09:15". */
     val dateTime: String,
+    /** A paragraph or so, shown under the player once it's open. */
+    val text: String,
     val audio: AudioTrack,
+)
+
+/** Placeholder paragraphs, a long one and a short one, so open items differ in height. */
+private val placeholderTexts = listOf(
+    "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis " +
+        "dapibus, posuere velit aliquet. Maecenas faucibus mollis interdum. Donec ullamcorper nulla non " +
+        "metus auctor fringilla, sed posuere consectetur est at lobortis. Cras mattis consectetur purus " +
+        "sit amet fermentum.",
+    "Vestibulum id ligula porta felis euismod semper. Nullam quis risus eget urna mollis ornare vel eu " +
+        "leo. Aenean lacinia bibendum nulla sed consectetur.",
 )
 
 /**
  * Placeholder announcements, newest first, until real ones exist. They take the stations'
  * placeholder recordings in turn (N beeps = Stație N), so switching from one to another is easy
- * to hear.
+ * to hear, and lorem ipsum for their text.
  */
 internal val FakeAnnouncements: List<Announcement> = listOf(
     "12 decembrie 2026, 09:15",
@@ -33,6 +45,7 @@ internal val FakeAnnouncements: List<Announcement> = listOf(
     Announcement(
         id = "fake-$index",
         dateTime = dateTime,
+        text = placeholderTexts[index % placeholderTexts.size],
         audio = AudioTrack.entries[index % AudioTrack.entries.size],
     )
 }

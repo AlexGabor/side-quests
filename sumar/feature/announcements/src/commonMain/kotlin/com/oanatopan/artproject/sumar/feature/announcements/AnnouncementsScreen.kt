@@ -66,8 +66,9 @@ import org.jetbrains.compose.resources.stringResource
 private const val ExpandMillis = 250
 
 /**
- * "Anunțuri": recorded announcements, newest first. Tapping one opens a player under its date and
- * time. Only one is open at a time and only one can play; [AnnouncementsState] has the rules.
+ * "Anunțuri": recorded announcements, newest first. Tapping one opens its player and text under
+ * its date and time. Only one is open at a time and only one can play; [AnnouncementsState] has
+ * the rules.
  *
  * Laid out like the intro: cream, the back chevron, the heading under it. No Figma frame yet.
  *
@@ -85,8 +86,8 @@ fun AnnouncementsScreen(
     PauseWhileOffScreen(player)
 
     val listState = rememberLazyListState()
-    // If an announcement opens past the bottom of the screen, scroll just far enough to show its
-    // player once it has finished opening.
+    // If an announcement opens past the bottom of the screen, scroll just far enough to show all
+    // of it once it has finished opening, but never so far that its date leaves the top.
     LaunchedEffect(state.expandedId) {
         val index = announcements.indexOfFirst { it.id == state.expandedId }
         if (index < 0) return@LaunchedEffect
@@ -94,7 +95,8 @@ fun AnnouncementsScreen(
         val layout = listState.layoutInfo
         val item = layout.visibleItemsInfo.firstOrNull { it.index == index } ?: return@LaunchedEffect
         val hiddenBelow = item.offset + item.size - (layout.viewportEndOffset - layout.afterContentPadding)
-        if (hiddenBelow > 0) listState.animateScrollBy(hiddenBelow.toFloat())
+        val scroll = minOf(hiddenBelow, item.offset)
+        if (scroll > 0) listState.animateScrollBy(scroll.toFloat())
     }
 
     Column(
@@ -151,7 +153,9 @@ private fun PauseWhileOffScreen(player: AudioPlayer) {
 
 /**
  * One announcement: a teal bar with its date and time, like the title screen's teal buttons. It
- * opens onto a cream panel holding the player, in the Audio Bar's colours.
+ * opens onto a cream panel holding the player, in the Audio Bar's colours, and the text under it.
+ * The player comes first so play/pause stays next to where the visitor tapped, however long the
+ * text is.
  */
 @Composable
 private fun AnnouncementItem(
@@ -204,12 +208,23 @@ private fun AnnouncementItem(
             enter = expandVertically(animationSpec = tween(ExpandMillis)) + fadeIn(animationSpec = tween(ExpandMillis)),
             exit = shrinkVertically(animationSpec = tween(ExpandMillis)) + fadeOut(animationSpec = tween(ExpandMillis)),
         ) {
-            AnnouncementPlayer(
-                player = player,
-                track = announcement.audio,
-                onPlayPauseClick = onPlayPauseClick,
-                modifier = Modifier.padding(start = 4.dp, end = 20.dp, top = 8.dp, bottom = 12.dp),
-            )
+            Column(
+                modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                AnnouncementPlayer(
+                    player = player,
+                    track = announcement.audio,
+                    onPlayPauseClick = onPlayPauseClick,
+                    modifier = Modifier.padding(start = 4.dp, end = 20.dp),
+                )
+                Text(
+                    text = announcement.text,
+                    style = SumarTheme.typography.reading,
+                    color = SumarTheme.colors.content,
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                )
+            }
         }
     }
 }

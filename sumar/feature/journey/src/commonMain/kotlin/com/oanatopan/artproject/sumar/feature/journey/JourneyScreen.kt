@@ -43,8 +43,10 @@ import androidx.compose.ui.unit.dp
 import com.oanatopan.artproject.design.theme.BackButton
 import com.oanatopan.artproject.design.theme.PrimaryButton
 import com.oanatopan.artproject.design.theme.Res
+import com.oanatopan.artproject.design.theme.SecondaryButton
 import com.oanatopan.artproject.design.theme.StatusBarIcons
 import com.oanatopan.artproject.design.theme.SumarTheme
+import com.oanatopan.artproject.design.theme.announcements_button
 import com.oanatopan.artproject.design.theme.journey_map_background
 import com.oanatopan.artproject.design.theme.post_audio_finish
 import com.oanatopan.artproject.design.theme.post_audio_next
@@ -72,12 +74,16 @@ private val TrackEasing = CubicBezierEasing(0.65f, 0f, 0.35f, 1f)
  *
  * Each station's recording plays through one player made by [audioPlayers], kept for as long as
  * this screen is shown and released when the visitor leaves it.
+ *
+ * At the last station an ANUNȚURI button floats above the bottom panel ([onAnnouncementsClick]).
+ * Not in Figma.
  */
 @Composable
 fun JourneyScreen(
     audioPlayers: AudioPlayerFactory,
     onBackClick: () -> Unit,
     onFinish: () -> Unit,
+    onAnnouncementsClick: () -> Unit,
     startFrom: JourneyProgress = JourneyProgress(),
     onProgressChange: (JourneyProgress) -> Unit = {},
 ) {
@@ -200,6 +206,24 @@ fun JourneyScreen(
                 JourneyPhase.Riding -> Spacer(panel)
             }
         }
+
+        // On the map just above the panel, well below the station (which sits about halfway up).
+        AnimatedVisibility(
+            visible = station == route.lastIndex,
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = BottomPanelHeight + 16.dp),
+            enter = fadeIn(),
+            exit = fadeOut(),
+        ) {
+            SecondaryButton(
+                text = stringResource(Res.string.announcements_button),
+                onClick = {
+                    // Silence the station now rather than after the screen has slid away. Coming
+                    // back, it waits at the same second.
+                    player.pause()
+                    onAnnouncementsClick()
+                },
+            )
+        }
     }
 }
 
@@ -207,6 +231,6 @@ fun JourneyScreen(
 @Composable
 private fun JourneyScreenPreview() {
     SumarTheme {
-        JourneyScreen(audioPlayers = PreviewAudioPlayer.Factory, onBackClick = {}, onFinish = {})
+        JourneyScreen(audioPlayers = PreviewAudioPlayer.Factory, onBackClick = {}, onFinish = {}, onAnnouncementsClick = {})
     }
 }

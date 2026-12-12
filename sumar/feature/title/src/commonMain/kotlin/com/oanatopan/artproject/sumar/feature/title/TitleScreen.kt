@@ -21,14 +21,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.oanatopan.artproject.design.theme.Res
+import com.oanatopan.artproject.design.theme.SecondaryButton
 import com.oanatopan.artproject.design.theme.StatusBarIcons
 import com.oanatopan.artproject.design.theme.SumarTheme
+import com.oanatopan.artproject.design.theme.announcements_button
 import com.oanatopan.artproject.design.theme.journey_map_background
 import com.oanatopan.artproject.design.theme.resume_continue
 import com.oanatopan.artproject.design.theme.resume_last_stop
 import com.oanatopan.artproject.design.theme.resume_restart
 import com.oanatopan.artproject.design.theme.station_title_3
-import com.oanatopan.artproject.design.theme.title_announcements
 import com.oanatopan.artproject.design.theme.title_credits
 import com.oanatopan.artproject.design.theme.title_start
 import com.oanatopan.artproject.design.theme.title_subtitle
@@ -126,7 +127,7 @@ fun TitleScreen(
                 if (resumeAt != null) {
                     TitleButton(text = stringResource(Res.string.resume_restart), primary = false, onClick = onStartClick)
                 }
-                TitleButton(text = stringResource(Res.string.title_announcements), primary = false, onClick = onAnnouncementsClick)
+                TitleButton(text = stringResource(Res.string.announcements_button), primary = false, onClick = onAnnouncementsClick)
                 TitleButton(text = stringResource(Res.string.title_credits), primary = false, onClick = onCreditsClick)
             }
         }
@@ -135,7 +136,7 @@ fun TitleScreen(
 
 /**
  * Figma's "Buton Primary" (orange, START: 27dp corners, 50/16dp padding, 32sp) or
- * "Buton Secondary" (teal, CREDITS: 22dp corners, 20/6dp padding, 20sp).
+ * "Buton Secondary" (teal, CREDITS: the shared [SecondaryButton]).
  */
 @Composable
 private fun TitleButton(
@@ -143,21 +144,22 @@ private fun TitleButton(
     primary: Boolean,
     onClick: () -> Unit,
 ) {
-    Box(
-        modifier = Modifier
-            .background(
-                color = if (primary) SumarTheme.colors.primaryAction else SumarTheme.colors.secondaryAction,
-                shape = RoundedCornerShape(if (primary) 27.dp else 22.dp),
+    if (primary) {
+        Box(
+            modifier = Modifier
+                .background(color = SumarTheme.colors.primaryAction, shape = RoundedCornerShape(27.dp))
+                .clickable(onClick = onClick)
+                .padding(horizontal = 50.dp, vertical = 16.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = text,
+                style = SumarTheme.typography.buttonLarge,
+                color = SumarTheme.colors.onAction,
             )
-            .clickable(onClick = onClick)
-            .padding(horizontal = if (primary) 50.dp else 20.dp, vertical = if (primary) 16.dp else 6.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = text,
-            style = if (primary) SumarTheme.typography.buttonLarge else SumarTheme.typography.buttonSmall,
-            color = SumarTheme.colors.onAction,
-        )
+        }
+    } else {
+        SecondaryButton(text = text, onClick = onClick)
     }
 }
 
