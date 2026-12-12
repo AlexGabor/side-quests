@@ -20,7 +20,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val insets = WindowCompat.getInsetsController(window, window.decorView)
-        insets.isAppearanceLightStatusBars = true // dark icons, for the cream screens
+        insets.isAppearanceLightStatusBars = false // light icons, for the night sky behind every screen
         val systemBars = SystemBarsController { dark -> insets.isAppearanceLightStatusBars = dark }
         val progressStore = SharedPreferencesProgressStore(applicationContext)
         val audioPlayers = AudioPlayerFactory { ExoAudioPlayer(applicationContext) }

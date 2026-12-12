@@ -7,8 +7,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
@@ -27,7 +25,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Icon
@@ -41,18 +38,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import com.oanatopan.artproject.design.theme.BackButton
+import com.oanatopan.artproject.design.theme.ReadingBoxPadding
 import com.oanatopan.artproject.design.theme.Res
+import com.oanatopan.artproject.design.theme.ScreenTopBar
+import com.oanatopan.artproject.design.theme.SkyBackground
 import com.oanatopan.artproject.design.theme.SumarTheme
 import com.oanatopan.artproject.design.theme.announcements_title
 import com.oanatopan.artproject.design.theme.cd_collapse
 import com.oanatopan.artproject.design.theme.cd_expand
+import com.oanatopan.artproject.design.theme.labelBox
+import com.oanatopan.artproject.design.theme.readingBox
 import com.oanatopan.artproject.sumar.audio.AudioPlayer
 import com.oanatopan.artproject.sumar.audio.AudioPlayerFactory
 import com.oanatopan.artproject.sumar.audio.AudioTrack
@@ -70,7 +70,8 @@ private const val ExpandMillis = 250
  * its date and time. Only one is open at a time and only one can play; [AnnouncementsState] has
  * the rules.
  *
- * Laid out like the intro: cream, the back chevron, the heading under it. No Figma frame yet.
+ * On the same night sky as the title screen and the intro: the heading in the top bar's station
+ * label, and the list under it. No Figma frame yet.
  *
  * One player serves the whole screen. Leaving the screen releases it, which stops the audio. As in
  * the journey, it pauses while the app is off screen and carries on when the visitor comes back.
@@ -99,39 +100,34 @@ fun AnnouncementsScreen(
         if (scroll > 0) listState.animateScrollBy(scroll.toFloat())
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(SumarTheme.colors.background)
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
-    ) {
-        BackButton(onClick = onBackClick, modifier = Modifier.padding(start = 8.dp, top = 4.dp))
-        Text(
-            text = stringResource(Res.string.announcements_title),
-            style = SumarTheme.typography.heading,
-            color = SumarTheme.colors.heading,
-            modifier = Modifier.padding(horizontal = 25.dp, vertical = 8.dp),
-        )
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            // The list scrolls under the navigation bar, and its last item can still be scrolled clear of it.
-            contentPadding = PaddingValues(
-                start = 20.dp,
-                end = 20.dp,
-                top = 8.dp,
-                bottom = 24.dp + WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom).asPaddingValues().calculateBottomPadding(),
-            ),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+    SkyBackground {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
         ) {
-            items(announcements, key = { it.id }) { announcement ->
-                AnnouncementItem(
-                    announcement = announcement,
-                    expanded = announcement.id == state.expandedId,
-                    player = player,
-                    onClick = { state.onItemClick(announcement) },
-                    onPlayPauseClick = { state.onPlayPauseClick(announcement) },
-                )
+            ScreenTopBar(title = stringResource(Res.string.announcements_title), onBackClick = onBackClick)
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                // The list scrolls under the navigation bar, and its last item can still be scrolled clear of it.
+                contentPadding = PaddingValues(
+                    start = ReadingBoxPadding,
+                    end = ReadingBoxPadding,
+                    top = 16.dp,
+                    bottom = 24.dp + WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom).asPaddingValues().calculateBottomPadding(),
+                ),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                items(announcements, key = { it.id }) { announcement ->
+                    AnnouncementItem(
+                        announcement = announcement,
+                        expanded = announcement.id == state.expandedId,
+                        player = player,
+                        onClick = { state.onItemClick(announcement) },
+                        onPlayPauseClick = { state.onPlayPauseClick(announcement) },
+                    )
+                }
             }
         }
     }
@@ -152,10 +148,10 @@ private fun PauseWhileOffScreen(player: AudioPlayer) {
 }
 
 /**
- * One announcement: a teal bar with its date and time, like the title screen's teal buttons. It
- * opens onto a cream panel holding the player, in the Audio Bar's colours, and the text under it.
- * The player comes first so play/pause stays next to where the visitor tapped, however long the
- * text is.
+ * One announcement: its date and time in a station label, like the buttons, since tapping it opens
+ * it. It opens onto a white box, like the intro's, holding the player and the text under it. The
+ * player comes first so play/pause stays next to where the visitor tapped, however long the text
+ * is.
  */
 @Composable
 private fun AnnouncementItem(
@@ -166,22 +162,15 @@ private fun AnnouncementItem(
     onPlayPauseClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(16.dp)
     val chevronTurn by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
         animationSpec = tween(ExpandMillis),
     )
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .border(2.dp, SumarTheme.colors.secondaryAction, shape)
-            .background(SumarTheme.colors.playerBarBackground),
-    ) {
+    Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(SumarTheme.colors.secondaryAction)
+                .labelBox()
                 .clickable(
                     onClickLabel = stringResource(if (expanded) Res.string.cd_collapse else Res.string.cd_expand),
                     onClick = onClick,
@@ -193,13 +182,13 @@ private fun AnnouncementItem(
             Text(
                 text = announcement.dateTime,
                 style = SumarTheme.typography.body,
-                color = SumarTheme.colors.onAction,
+                color = SumarTheme.colors.onLabel,
                 modifier = Modifier.weight(1f),
             )
             Icon(
                 imageVector = Icons.Filled.ExpandMore,
                 contentDescription = null,
-                tint = SumarTheme.colors.onAction,
+                tint = SumarTheme.colors.onLabel,
                 modifier = Modifier.rotate(chevronTurn),
             )
         }
@@ -209,20 +198,23 @@ private fun AnnouncementItem(
             exit = shrinkVertically(animationSpec = tween(ExpandMillis)) + fadeOut(animationSpec = tween(ExpandMillis)),
         ) {
             Column(
-                modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .readingBox()
+                    .padding(top = 12.dp, bottom = ReadingBoxPadding),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 AnnouncementPlayer(
                     player = player,
                     track = announcement.audio,
                     onPlayPauseClick = onPlayPauseClick,
-                    modifier = Modifier.padding(start = 4.dp, end = 20.dp),
+                    modifier = Modifier.padding(start = 4.dp, end = ReadingBoxPadding),
                 )
                 Text(
                     text = announcement.text,
                     style = SumarTheme.typography.reading,
                     color = SumarTheme.colors.content,
-                    modifier = Modifier.padding(horizontal = 20.dp),
+                    modifier = Modifier.padding(horizontal = ReadingBoxPadding),
                 )
             }
         }
@@ -248,6 +240,8 @@ private fun AnnouncementPlayer(
         // Only reachable once this track is loaded: until then its length is 0 and the knob is inert.
         onSeek = { seconds -> player.seekTo(seconds * 1000L) },
         modifier = modifier,
+        // White wouldn't show on the white box: a pale teal, the player's colour faded.
+        trackColor = SumarTheme.colors.secondaryAction.copy(alpha = 0.25f),
     )
 }
 

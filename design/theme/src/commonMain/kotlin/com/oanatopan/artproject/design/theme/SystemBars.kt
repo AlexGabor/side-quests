@@ -11,7 +11,12 @@ fun interface SystemBarsController {
 
 val LocalSystemBarsController = staticCompositionLocalOf { SystemBarsController { } }
 
-/** Dark or light status-bar icons while this is on screen; back to dark (for the cream screens) after. */
+/**
+ * Dark or light status-bar icons while this is in the composition; back to dark after. The app
+ * calls it once, for light icons on the night sky that's behind every screen. (Per-screen calls
+ * fought each other: on the way from one screen to the next, the old screen's "back to dark" runs
+ * after the new screen has set its own.)
+ */
 @Composable
 fun StatusBarIcons(dark: Boolean) {
     val controller = LocalSystemBarsController.current

@@ -1,31 +1,24 @@
 package com.oanatopan.artproject.sumar.feature.title
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.oanatopan.artproject.design.theme.LabelButton
+import com.oanatopan.artproject.design.theme.LabelButtonSize
 import com.oanatopan.artproject.design.theme.Res
-import com.oanatopan.artproject.design.theme.SecondaryButton
-import com.oanatopan.artproject.design.theme.StatusBarIcons
+import com.oanatopan.artproject.design.theme.SkyBackground
 import com.oanatopan.artproject.design.theme.SumarTheme
 import com.oanatopan.artproject.design.theme.announcements_button
-import com.oanatopan.artproject.design.theme.journey_map_background
 import com.oanatopan.artproject.design.theme.resume_continue
 import com.oanatopan.artproject.design.theme.resume_last_stop
 import com.oanatopan.artproject.design.theme.resume_restart
@@ -34,19 +27,24 @@ import com.oanatopan.artproject.design.theme.title_credits
 import com.oanatopan.artproject.design.theme.title_start
 import com.oanatopan.artproject.design.theme.title_subtitle
 import com.oanatopan.artproject.design.theme.title_wordmark
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * The app's title screen: wordmark, subtitle, and actions over the full-bleed constellation map
- * ("Harta Mama Noastra"), the same image the journey screens travel across.
+ * ("Harta Mama Noastra", [SkyBackground]), the same image the journey screens travel across and
+ * the same sky as the intro, announcements and credits.
  *
  * With no journey saved, the actions are Figma's START and CREDITS. With one saved ([resumeAt]
- * is the title of the station it stopped at), START gives way to CONTINUĂ on the same orange
+ * is the title of the station it stopped at), START gives way to CONTINUĂ on the same large
  * button, with where it picks up above it, and DE LA ÎNCEPUT, which starts over just as START
  * does. No Figma frame for that state yet.
  *
- * ANUNȚURI (teal, above CREDITS, in both states) opens the announcements. Not in Figma either.
+ * ANUNȚURI (above CREDITS, in both states) opens the announcements. Not in Figma either.
+ *
+ * The buttons are [LabelButton]s, styled like the journey screen's station label (black box,
+ * white border, white text) instead of Figma's orange and teal pills; START / CONTINUĂ keep their
+ * larger 32sp label. The wordmark and subtitle take the label's white text, without a box,
+ * instead of Figma's teal (Oana, 2026-12-12).
  *
  * Positions below are exact values read from the Figma dev-mode connector: the wordmark sits
  * 61dp below the (real, OS-drawn) status bar rather than being vertically centered, and the
@@ -62,18 +60,7 @@ fun TitleScreen(
     resumeAt: String? = null,
     onContinueClick: () -> Unit = {},
 ) {
-    StatusBarIcons(dark = false)
-
-    Box(
-        modifier = Modifier.background(SumarTheme.colors.background).fillMaxSize(),
-    ) {
-        Image(
-            painter = painterResource(Res.drawable.journey_map_background),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop,
-        )
-
+    SkyBackground {
         Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -82,16 +69,18 @@ fun TitleScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            // White like the station label. Figma's white drop shadow is dropped: on white text
+            // it only blurs the letters.
             Text(
                 text = stringResource(Res.string.title_wordmark),
-                style = SumarTheme.typography.title,
-                color = SumarTheme.colors.heading,
+                style = SumarTheme.typography.title.copy(shadow = null),
+                color = Color.White,
                 textAlign = TextAlign.Center,
             )
             Text(
                 text = stringResource(Res.string.title_subtitle),
                 style = SumarTheme.typography.body,
-                color = SumarTheme.colors.heading,
+                color = Color.White,
                 textAlign = TextAlign.Center,
             )
         }
@@ -104,7 +93,7 @@ fun TitleScreen(
             verticalArrangement = Arrangement.spacedBy(38.dp),
         ) {
             if (resumeAt == null) {
-                TitleButton(text = stringResource(Res.string.title_start), primary = true, onClick = onStartClick)
+                LabelButton(text = stringResource(Res.string.title_start), onClick = onStartClick, size = LabelButtonSize.Large)
             } else {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -117,7 +106,7 @@ fun TitleScreen(
                         color = SumarTheme.colors.onAction,
                         textAlign = TextAlign.Center,
                     )
-                    TitleButton(text = stringResource(Res.string.resume_continue), primary = true, onClick = onContinueClick)
+                    LabelButton(text = stringResource(Res.string.resume_continue), onClick = onContinueClick, size = LabelButtonSize.Large)
                 }
             }
             Column(
@@ -125,41 +114,12 @@ fun TitleScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 if (resumeAt != null) {
-                    TitleButton(text = stringResource(Res.string.resume_restart), primary = false, onClick = onStartClick)
+                    LabelButton(text = stringResource(Res.string.resume_restart), onClick = onStartClick)
                 }
-                TitleButton(text = stringResource(Res.string.announcements_button), primary = false, onClick = onAnnouncementsClick)
-                TitleButton(text = stringResource(Res.string.title_credits), primary = false, onClick = onCreditsClick)
+                LabelButton(text = stringResource(Res.string.announcements_button), onClick = onAnnouncementsClick)
+                LabelButton(text = stringResource(Res.string.title_credits), onClick = onCreditsClick)
             }
         }
-    }
-}
-
-/**
- * Figma's "Buton Primary" (orange, START: 27dp corners, 50/16dp padding, 32sp) or
- * "Buton Secondary" (teal, CREDITS: the shared [SecondaryButton]).
- */
-@Composable
-private fun TitleButton(
-    text: String,
-    primary: Boolean,
-    onClick: () -> Unit,
-) {
-    if (primary) {
-        Box(
-            modifier = Modifier
-                .background(color = SumarTheme.colors.primaryAction, shape = RoundedCornerShape(27.dp))
-                .clickable(onClick = onClick)
-                .padding(horizontal = 50.dp, vertical = 16.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = text,
-                style = SumarTheme.typography.buttonLarge,
-                color = SumarTheme.colors.onAction,
-            )
-        }
-    } else {
-        SecondaryButton(text = text, onClick = onClick)
     }
 }
 

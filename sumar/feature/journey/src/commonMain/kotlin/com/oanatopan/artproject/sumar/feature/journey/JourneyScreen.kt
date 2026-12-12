@@ -1,7 +1,6 @@
 package com.oanatopan.artproject.sumar.feature.journey
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.RepeatMode
@@ -13,22 +12,15 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,14 +35,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.oanatopan.artproject.design.theme.BackButton
-import com.oanatopan.artproject.design.theme.PrimaryButton
+import com.oanatopan.artproject.design.theme.LabelButton
+import com.oanatopan.artproject.design.theme.LabelButtonSize
 import com.oanatopan.artproject.design.theme.Res
-import com.oanatopan.artproject.design.theme.SecondaryButton
-import com.oanatopan.artproject.design.theme.StatusBarIcons
+import com.oanatopan.artproject.design.theme.ScreenTopBar
 import com.oanatopan.artproject.design.theme.SumarTheme
 import com.oanatopan.artproject.design.theme.announcements_button
 import com.oanatopan.artproject.design.theme.journey_map_background
@@ -117,8 +107,6 @@ fun JourneyScreen(
     val map = imageResource(Res.drawable.journey_map_background)
     val player = rememberAudioPlayer(audioPlayers)
 
-    StatusBarIcons(dark = false)
-
     LaunchedEffect(phase) {
         if (phase == JourneyPhase.Riding) {
             position.snapTo(station.toFloat()) // already there; only guards against drift
@@ -160,7 +148,7 @@ fun JourneyScreen(
         )
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+    Box(modifier = Modifier.fillMaxSize().background(SumarTheme.colors.sky)) {
         Spacer(
             modifier = Modifier.fillMaxSize().drawBehind {
                 drawJourneyMap(
@@ -182,36 +170,13 @@ fun JourneyScreen(
             bottomPanelHeight = BottomPanelHeight,
         )
 
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
-                .height(56.dp),
-        ) {
-            BackButton(
-                onClick = onBackClick,
-                modifier = Modifier.align(Alignment.CenterStart),
-                tint = SumarTheme.colors.onAction,
-            )
-            AnimatedVisibility(
-                visible = phase != JourneyPhase.Riding,
-                modifier = Modifier.align(Alignment.Center),
-                enter = fadeIn(),
-                exit = fadeOut(),
-            ) {
-                // Styled like the label boxes baked into the map.
-                Text(
-                    text = stringResource(route[station].title),
-                    style = SumarTheme.typography.buttonSmall,
-                    color = Color.White,
-                    modifier = Modifier
-                        .background(Color.Black)
-                        .border(3.dp, Color.White)
-                        .padding(horizontal = 16.dp, vertical = 6.dp),
-                )
-            }
-        }
+        // The station's title fades out for the ride and back in on arrival.
+        ScreenTopBar(
+            title = stringResource(route[station].title),
+            onBackClick = onBackClick,
+            modifier = Modifier.align(Alignment.TopCenter),
+            titleVisible = phase != JourneyPhase.Riding,
+        )
 
         AnimatedContent(
             targetState = phase,
@@ -248,12 +213,14 @@ fun JourneyScreen(
                         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        PrimaryButton(
+                        // Label buttons like the title screen's, on the Audio Bar's cream.
+                        LabelButton(
                             text = stringResource(if (isLast) Res.string.post_audio_finish else Res.string.post_audio_next),
                             onClick = { if (isLast) onFinish() else phase = JourneyPhase.Riding },
+                            size = LabelButtonSize.Medium,
                         )
                         if (isLast) {
-                            SecondaryButton(
+                            LabelButton(
                                 text = stringResource(Res.string.announcements_button),
                                 onClick = onAnnouncementsClick,
                             )

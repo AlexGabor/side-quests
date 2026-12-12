@@ -59,6 +59,16 @@ data class Typography(
         fontWeight = FontWeight.Black,
         fontSize = 32.sp,
     ),
+    /**
+     * The main action at the bottom of the intro and of a finished station ("Începe traseul",
+     * "Următoarea stație"). Between [buttonLarge] and [buttonSmall]: at 32sp, "Următoarea stație"
+     * wouldn't fit across a 360dp-wide phone.
+     */
+    val buttonMedium: TextStyle = TextStyle(
+        fontFamily = displayFamily,
+        fontWeight = FontWeight.Black,
+        fontSize = 24.sp,
+    ),
     /** The CREDITS button's label. */
     val buttonSmall: TextStyle = TextStyle(
         fontFamily = displayFamily,

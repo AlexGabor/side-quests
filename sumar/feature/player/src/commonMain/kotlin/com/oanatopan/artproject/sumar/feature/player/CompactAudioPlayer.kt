@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -36,7 +37,8 @@ import org.jetbrains.compose.resources.stringResource
  * the padding [AudioBar] keeps for the bottom edge of the screen. Not in Figma.
  *
  * Only draws, like [AudioBar]: whoever owns the audio passes its state in and acts on the taps.
- * The progress line has the same draggable knob as [AudioBar] ([SeekBar] → [onSeek]).
+ * The progress line has the same draggable knob as [AudioBar] ([SeekBar] → [onSeek]). Its unfilled
+ * part is white like [AudioBar]'s; pass a [trackColor] that shows on whatever is behind it.
  */
 @Composable
 fun CompactAudioPlayer(
@@ -46,6 +48,7 @@ fun CompactAudioPlayer(
     onPlayPauseClick: () -> Unit,
     onSeek: (seconds: Int) -> Unit,
     modifier: Modifier = Modifier,
+    trackColor: Color = Color.White,
 ) {
     // The second under the finger while the knob is dragged, otherwise null.
     var scrubSeconds by remember { mutableStateOf<Int?>(null) }
@@ -73,6 +76,7 @@ fun CompactAudioPlayer(
                 durationSeconds = durationSeconds,
                 onSeek = onSeek,
                 onScrub = { scrubSeconds = it },
+                trackColor = trackColor,
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),

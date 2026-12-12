@@ -48,6 +48,9 @@ private val KnobRadiusDragging = 9.dp
  * ([durationSeconds] > 0).
  *
  * Screen readers see it as an adjustable progress bar: swiping up/down moves it in steps.
+ *
+ * [trackColor] is the unfilled part of the line: plain white in Figma, on the Audio Bar's cream.
+ * On a white box it has to be something else, or the line vanishes.
  */
 @Composable
 internal fun SeekBar(
@@ -56,6 +59,7 @@ internal fun SeekBar(
     onSeek: (seconds: Int) -> Unit,
     modifier: Modifier = Modifier,
     onScrub: (seconds: Int?) -> Unit = {},
+    trackColor: Color = Color.White,
 ) {
     val seek by rememberUpdatedState(onSeek)
     val scrub by rememberUpdatedState(onScrub)
@@ -66,7 +70,6 @@ internal fun SeekBar(
 
     val knobRadius by animateDpAsState(if (dragSeconds != null) KnobRadiusDragging else KnobRadius)
     val fillColor = SumarTheme.colors.secondaryAction
-    val trackColor = Color.White // Figma's unfilled track is plain white.
     val label = stringResource(Res.string.cd_seek)
 
     Box(

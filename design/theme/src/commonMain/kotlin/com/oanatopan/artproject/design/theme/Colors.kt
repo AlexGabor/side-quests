@@ -10,7 +10,8 @@ val SumarColors = Colors()
 
 /**
  * Exact hex values pulled from the SUMAR Figma file (title/player/credits screens) via the
- * Figma dev-mode MCP connector.
+ * Figma dev-mode MCP connector, plus the night-sky look every screen now shares ([sky], [label],
+ * [onLabel], [readingBox]), which isn't in Figma.
  */
 @Immutable
 data class Colors(
@@ -28,4 +29,12 @@ data class Colors(
     val onAction: Color = Color(0xFFFFF2DE),
     /** Cream background of the Audio Bar on the player screen (distinct from [background]). */
     val playerBarBackground: Color = Color(0xFFFBF0DE),
+    /** Behind the night-sky map, wherever the image doesn't reach. */
+    val sky: Color = Color(0xFF000000),
+    /** Fill of the station-label boxes (screen titles, buttons), like the label boxes in the map art. */
+    val label: Color = Color(0xFF000000),
+    /** Text, icons and the border on a [label] box. */
+    val onLabel: Color = Color(0xFFFFFFFF),
+    /** The white box behind anything to read on the sky (intro, credits, an open announcement); [content] text on it. */
+    val readingBox: Color = Color(0xFFFFFFFF),
 )

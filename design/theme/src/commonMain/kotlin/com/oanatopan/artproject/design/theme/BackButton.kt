@@ -10,19 +10,19 @@ import androidx.compose.ui.graphics.Color
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The chevron back button used on the player and credits screens (Figma's "Back Button Bar").
+ * The chevron back button (Figma's "Back Button Bar"), on the left of [ScreenTopBar].
  * A real [IconButton] + [Icon] rather than a plain [androidx.compose.material3.Text] glyph, so it
  * gets a proper minimum touch target, ripple, and accessibility semantics for free instead of
  * being a piece of styled text that happens to be clickable.
  *
- * [tint] defaults to the teal heading color for the cream screens; the journey screens pass a
- * light color instead, since they sit on the dark night-sky map.
+ * [tint] defaults to the light cream that reads on the night sky, which is behind every screen.
+ * (Figma's teal was for the old cream screens.)
  */
 @Composable
 fun BackButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    tint: Color = SumarTheme.colors.heading,
+    tint: Color = SumarTheme.colors.onAction,
 ) {
     IconButton(onClick = onClick, modifier = modifier) {
         Icon(
