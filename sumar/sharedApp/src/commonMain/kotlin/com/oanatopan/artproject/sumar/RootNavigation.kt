@@ -96,7 +96,7 @@ fun RootNavigation(progressStore: ProgressStore, audioPlayers: AudioPlayerFactor
                     startFrom = remember { progressStore.load() ?: JourneyProgress() },
                     onProgressChange = saveProgress,
                     onBackClick = goBack,
-                    // The journey stays underneath; back returns to the last station.
+                    // The journey stays underneath; back returns to the last station's end panel.
                     onAnnouncementsClick = { open(RootDestination.Journey, RootDestination.Announcements) },
                     onFinish = {
                         clearProgress() // the end of the route: nothing left to continue

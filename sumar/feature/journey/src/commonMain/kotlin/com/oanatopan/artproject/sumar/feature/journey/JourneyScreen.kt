@@ -12,13 +12,16 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -75,8 +78,8 @@ private val TrackEasing = CubicBezierEasing(0.65f, 0f, 0.35f, 1f)
  * Each station's recording plays through one player made by [audioPlayers], kept for as long as
  * this screen is shown and released when the visitor leaves it.
  *
- * At the last station an ANUNȚURI button floats above the bottom panel ([onAnnouncementsClick]).
- * Not in Figma.
+ * At the last station, once its audio has finished, ANUNȚURI ([onAnnouncementsClick]) sits under
+ * "Încheie traseul". Not in Figma.
  */
 @Composable
 fun JourneyScreen(
@@ -190,39 +193,33 @@ fun JourneyScreen(
                 )
                 JourneyPhase.Finished -> {
                     val isLast = station == route.lastIndex
-                    Box(
-                        modifier = panel
+                    Column(
+                        // The Audio Bar's height, except at the last station, where the panel grows
+                        // to fit ANUNȚURI under the button. No ride follows the last station, so
+                        // the slide to and from Riding still never changes size.
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = BottomPanelHeight)
                             .background(SumarTheme.colors.playerBarBackground)
                             .padding(top = 16.dp, bottom = 58.dp, start = 25.dp, end = 25.dp),
-                        contentAlignment = Alignment.Center,
+                        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         PrimaryButton(
                             text = stringResource(if (isLast) Res.string.post_audio_finish else Res.string.post_audio_next),
                             onClick = { if (isLast) onFinish() else phase = JourneyPhase.Riding },
                         )
+                        if (isLast) {
+                            SecondaryButton(
+                                text = stringResource(Res.string.announcements_button),
+                                onClick = onAnnouncementsClick,
+                            )
+                        }
                     }
                 }
                 // Same height as the panels, so the slide in/out never resizes the container.
                 JourneyPhase.Riding -> Spacer(panel)
             }
-        }
-
-        // On the map just above the panel, well below the station (which sits about halfway up).
-        AnimatedVisibility(
-            visible = station == route.lastIndex,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = BottomPanelHeight + 16.dp),
-            enter = fadeIn(),
-            exit = fadeOut(),
-        ) {
-            SecondaryButton(
-                text = stringResource(Res.string.announcements_button),
-                onClick = {
-                    // Silence the station now rather than after the screen has slid away. Coming
-                    // back, it waits at the same second.
-                    player.pause()
-                    onAnnouncementsClick()
-                },
-            )
         }
     }
 }
