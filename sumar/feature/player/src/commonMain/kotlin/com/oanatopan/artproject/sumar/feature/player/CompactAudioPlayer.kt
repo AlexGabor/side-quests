@@ -13,12 +13,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -33,7 +35,8 @@ import org.jetbrains.compose.resources.stringResource
  * time and the length under it. Same colours and parts as [AudioBar], without ⏮/⏭ and without
  * the padding [AudioBar] keeps for the bottom edge of the screen. Not in Figma.
  *
- * Only draws, like [AudioBar]: whoever owns the audio passes its state in and acts on the tap.
+ * Only draws, like [AudioBar]: whoever owns the audio passes its state in and acts on the taps.
+ * The progress line has the same draggable knob as [AudioBar] ([SeekBar] → [onSeek]).
  */
 @Composable
 fun CompactAudioPlayer(
@@ -41,8 +44,12 @@ fun CompactAudioPlayer(
     positionSeconds: Int,
     durationSeconds: Int,
     onPlayPauseClick: () -> Unit,
+    onSeek: (seconds: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // The second under the finger while the knob is dragged, otherwise null.
+    var scrubSeconds by remember { mutableStateOf<Int?>(null) }
+
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -59,21 +66,19 @@ fun CompactAudioPlayer(
                 .padding(4.dp)
                 .size(40.dp),
         )
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            LinearProgressIndicator(
-                progress = { progressFraction(positionSeconds, durationSeconds) },
-                modifier = Modifier.fillMaxWidth(),
-                color = SumarTheme.colors.secondaryAction,
-                trackColor = Color.White, // as in AudioBar
+        // No spacing under the seek bar: its touch strip already leaves 10dp below the line.
+        Column(modifier = Modifier.weight(1f)) {
+            SeekBar(
+                positionSeconds = positionSeconds,
+                durationSeconds = durationSeconds,
+                onSeek = onSeek,
+                onScrub = { scrubSeconds = it },
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Timestamp(positionSeconds)
+                Timestamp(scrubSeconds ?: positionSeconds)
                 Timestamp(durationSeconds)
             }
         }
@@ -89,6 +94,7 @@ private fun CompactAudioPlayerPreview() {
             positionSeconds = 12,
             durationSeconds = 30,
             onPlayPauseClick = {},
+            onSeek = {},
             modifier = Modifier.background(SumarTheme.colors.playerBarBackground).padding(8.dp),
         )
     }

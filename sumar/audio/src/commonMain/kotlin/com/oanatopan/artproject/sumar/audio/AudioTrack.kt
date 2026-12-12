@@ -13,9 +13,9 @@ package com.oanatopan.artproject.sumar.audio
  * seeking everywhere. `.mp3` also works; just change the extension here.
  */
 enum class AudioTrack(internal val fileName: String) {
-    Station1("station_1.m4a"),
-    Station2("station_2.m4a"),
-    Station3("station_3.m4a"),
+    Station1("station_1.mp3"),
+    Station2("station_2.mp3"),
+    Station3("station_3.mp3"),
     Station4("station_4.m4a"),
     Station5("station_5.m4a"),
     Station6("station_6.m4a"),

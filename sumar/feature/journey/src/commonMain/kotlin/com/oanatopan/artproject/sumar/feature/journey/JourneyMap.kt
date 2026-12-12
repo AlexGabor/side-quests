@@ -1,6 +1,7 @@
 package com.oanatopan.artproject.sumar.feature.journey
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -51,17 +52,10 @@ internal fun DrawScope.drawJourneyMap(
     val hop = (position - passed).coerceIn(0f, 1f)
     val train = lerp(route[passed].position, route[minOf(passed + 1, route.lastIndex)].position, hop)
     val zoom = 1f - 0.15f * sin(PI.toFloat() * hop)
-    // Pixels per map unit, never less than what covers the screen.
-    val unit = maxOf(density * zoom, size.width / MapWidth, size.height / MapHeight)
-
-    val focal = Offset(size.width / 2, 0.55f * (size.height - bottomPanelHeight))
-    fun clamp(camera: Float, anchor: Float, view: Float, length: Float) =
-        camera.coerceAtLeast(anchor / unit).coerceAtMost(length - (view - anchor) / unit)
-    val origin = Offset(
-        focal.x - clamp(train.x, focal.x, size.width, MapWidth) * unit,
-        focal.y - clamp(train.y, focal.y, size.height, MapHeight) * unit,
-    )
-    fun screen(point: Offset) = origin + point * unit
+    val camera = MapCamera(train, zoom, size, density, bottomPanelHeight)
+    val unit = camera.unit
+    val origin = camera.origin
+    fun screen(point: Offset) = camera.toScreen(point)
 
     // Resources hand back a 1×1 placeholder until the image has loaded.
     if (map.width > 1) {
@@ -97,6 +91,32 @@ internal fun DrawScope.drawJourneyMap(
             }
         }
     }
+}
+
+/**
+ * Where the map sits on a screen of [size] px with the camera on map point [point] at [zoom]:
+ * [point] stays at the focal point (centred, 55% down the area above the bottom panel, so the label
+ * baked in above each ring stays visible), clamped so the image always covers the screen.
+ * Shared by the map and by what sits on top of it in screen space (the station's photo box).
+ */
+internal class MapCamera(point: Offset, zoom: Float, size: Size, density: Float, bottomPanelHeight: Float) {
+    /** Pixels per map unit, never less than what covers the screen. */
+    val unit = maxOf(density * zoom, size.width / MapWidth, size.height / MapHeight)
+
+    /** Where map point (0, 0) is on screen, in px. */
+    val origin: Offset
+
+    init {
+        val focal = Offset(size.width / 2, 0.55f * (size.height - bottomPanelHeight))
+        fun clamp(camera: Float, anchor: Float, view: Float, length: Float) =
+            camera.coerceAtLeast(anchor / unit).coerceAtMost(length - (view - anchor) / unit)
+        origin = Offset(
+            focal.x - clamp(point.x, focal.x, size.width, MapWidth) * unit,
+            focal.y - clamp(point.y, focal.y, size.height, MapHeight) * unit,
+        )
+    }
+
+    fun toScreen(point: Offset) = origin + point * unit
 }
 
 /**

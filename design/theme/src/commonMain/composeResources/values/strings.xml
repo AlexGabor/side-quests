@@ -53,6 +53,7 @@
     <string name="cd_pause">Pauză</string>
     <string name="cd_previous">Anterior</string>
     <string name="cd_next">Următorul</string>
+    <string name="cd_seek">Poziția în înregistrare</string>
     <string name="cd_expand">Deschide</string>
     <string name="cd_collapse">Închide</string>
 </resources>

@@ -245,6 +245,8 @@ private fun AnnouncementPlayer(
         positionSeconds = current?.let { (it.positionMillis / 1000).toInt() } ?: 0,
         durationSeconds = current?.let { (it.durationMillis / 1000).toInt() } ?: 0,
         onPlayPauseClick = onPlayPauseClick,
+        // Only reachable once this track is loaded: until then its length is 0 and the knob is inert.
+        onSeek = { seconds -> player.seekTo(seconds * 1000L) },
         modifier = modifier,
     )
 }

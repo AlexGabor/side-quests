@@ -64,7 +64,12 @@ class ExoAudioPlayer(context: Context) : AudioPlayer {
 
     override fun pause() = exo.pause()
 
-    override fun seekTo(millis: Long) = exo.seekTo(millis.coerceAtLeast(0))
+    override fun seekTo(millis: Long) {
+        exo.seekTo(millis.coerceAtLeast(0))
+        // currentPosition is already the new spot; publish now (as iOS does) so the knob doesn't
+        // flick back to the old one for a frame before onEvents arrives.
+        publish()
+    }
 
     override fun release() {
         scope.cancel()

@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.keepScreenOn
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.oanatopan.artproject.sumar.audio.AudioPlayer
@@ -23,8 +24,12 @@ import kotlinx.coroutines.flow.filter
  * - Loads the track paused at [startAtSeconds] (the saved place). It waits for a play tap.
  * - Reports the current second through [onPositionChange], so the journey can be saved.
  * - Calls [onCompleted] when the track ends, or when the visitor taps ⏭.
+ * - Jumps when the visitor drags the knob or taps the progress line. Playing or paused stays as it
+ *   was, and the new second is reported (and saved) like any other.
  * - Pauses when the app leaves the screen, and carries on when the visitor comes back if it was
  *   playing. There's no background playback.
+ * - Keeps the screen on while the track plays, so the phone doesn't dim, lock or sleep
+ *   mid-recording. Paused or ended, the usual auto-lock applies again.
  */
 @Composable
 internal fun StationAudioBar(
@@ -62,16 +67,21 @@ internal fun StationAudioBar(
 
     val state by player.state.collectAsState()
     val current = state.takeIf { it.track == track }
+    val isPlaying = current?.isPlaying == true
+    // In the composition only while playing. Works on Android and iOS; on web only from
+    // Compose Multiplatform 1.12 (this project is on 1.11.1).
+    val keepAwake = if (isPlaying) Modifier.keepScreenOn() else Modifier
     AudioBar(
-        isPlaying = current?.isPlaying == true,
+        isPlaying = isPlaying,
         positionSeconds = current?.let { (it.positionMillis / 1000).toInt() } ?: startAtSeconds,
         durationSeconds = current?.let { (it.durationMillis / 1000).toInt() } ?: 0,
         onPlayPauseClick = { if (player.state.value.isPlaying) player.pause() else player.play() },
         onRestartClick = { player.seekTo(0) },
+        onSeek = { seconds -> player.seekTo(seconds * 1000L) },
         onSkipClick = {
             player.pause()
             complete()
         },
-        modifier = modifier,
+        modifier = modifier.then(keepAwake),
     )
 }

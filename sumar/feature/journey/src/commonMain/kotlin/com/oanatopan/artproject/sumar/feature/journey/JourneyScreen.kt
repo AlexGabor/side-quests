@@ -175,6 +175,13 @@ fun JourneyScreen(
             },
         )
 
+        // Only on a station's own screen, so it fades out as the ride starts and back in on arrival.
+        StationPhotoOverlay(
+            station = station,
+            visible = phase != JourneyPhase.Riding,
+            bottomPanelHeight = BottomPanelHeight,
+        )
+
         Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)
