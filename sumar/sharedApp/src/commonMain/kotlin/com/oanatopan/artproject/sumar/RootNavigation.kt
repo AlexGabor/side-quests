@@ -19,9 +19,10 @@ import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Title → Intro → Journey → Credits, or Title → Journey to continue a saved journey.
- * Title → Announcements, Title → Credits and (from the last station) Journey → Announcements are
- * side trips that back returns from.
+ * Title → Intro → Journey → Announcements, or Title → Journey to continue a saved journey. At the
+ * end of the journey (the metro leaving Stație 7 alone) the app goes to Anunțuri by itself.
+ * Title → Announcements, Title → Credits and (from the last station's button) Journey →
+ * Announcements are side trips that back returns from.
  * `RisoNavigation` is `design:navigation`'s generic NavDisplay wrapper (not tied to the Riso theme
  * despite the name). No SUMAR deep links yet.
  */
@@ -64,7 +65,8 @@ fun RootNavigation(progressStore: ProgressStore, audioPlayers: AudioPlayerFactor
         if (backStack.last() == from) backStack.add(next)
     }
     val openFromTitle = { next: RootDestination -> open(RootDestination.Title, next) }
-    // Intro → Journey and Journey → Credits replace the top screen, so back skips past it to Title.
+    // Intro → Journey and the end of the journey → Announcements replace the top screen, so back
+    // skips past it to Title.
     val replaceTop = { next: RootDestination -> backStack[backStack.lastIndex] = next }
 
     RisoNavigation(
@@ -91,16 +93,22 @@ fun RootNavigation(progressStore: ProgressStore, audioPlayers: AudioPlayerFactor
                 )
             }
             entry<RootDestination.Journey> {
+                // Nothing saved means a new journey (the intro's button clears it), which opens with
+                // the metro coming in to Stație 1. CONTINUĂ picks up where the journey stopped.
+                val stored = remember { progressStore.load() }
                 JourneyScreen(
                     audioPlayers = audioPlayers,
-                    startFrom = remember { progressStore.load() ?: JourneyProgress() },
+                    startFrom = stored ?: JourneyProgress(),
+                    playEntrance = stored == null,
                     onProgressChange = saveProgress,
                     onBackClick = goBack,
                     // The journey stays underneath; back returns to the last station's end panel.
                     onAnnouncementsClick = { open(RootDestination.Journey, RootDestination.Announcements) },
+                    // Once the metro has left Stație 7 without the backpack: Anunțuri, in place of
+                    // Credits (product owner, 2026-12-13). Credits stays on the title screen.
                     onFinish = {
                         clearProgress() // the end of the route: nothing left to continue
-                        replaceTop(RootDestination.Credits)
+                        if (backStack.last() == RootDestination.Journey) replaceTop(RootDestination.Announcements)
                     },
                 )
             }

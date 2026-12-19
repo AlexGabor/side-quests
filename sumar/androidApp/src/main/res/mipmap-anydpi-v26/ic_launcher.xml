@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Layers from the designer's icon export (myairbridge-ICON/ANDROID: icon_bg, icon_fg,
+  icon_monochrome, 1024 px). Those frames are the visible icon, so each sits in the inner 72 dp of
+  the 108 dp layer; the background's radial gradient is continued into the 18 dp bleed.
+-->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@mipmap/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+    <monochrome android:drawable="@mipmap/ic_launcher_monochrome" />
+</adaptive-icon>

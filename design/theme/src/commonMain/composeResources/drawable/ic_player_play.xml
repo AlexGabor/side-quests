@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma "Audio Bar & Controls" → Controls → Polygon 1 (node 17:32, 45×45, corner radius 5), exported as SVG. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="45dp"
+    android:height="45dp"
+    android:viewportWidth="45"
+    android:viewportHeight="45">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M37.5 18.1699C40.8333 20.0944 40.8333 24.9056 37.5 26.8301L18.75 37.6554C15.4166 39.5799 11.25 37.1743 11.25 33.3253V11.6747C11.25 7.82567 15.4166 5.42005 18.75 7.34456L37.5 18.1699Z" />
+</vector>

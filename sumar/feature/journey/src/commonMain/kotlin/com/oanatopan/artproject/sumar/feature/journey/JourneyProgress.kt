@@ -11,7 +11,10 @@ import org.jetbrains.compose.resources.StringResource
  */
 data class JourneyProgress(
     val station: Int = 0,
-    /** The station's audio has ended and its "Următoarea stație" button is showing. */
+    /**
+     * The station's audio has ended: reopened, the toy is already in the backpack and the
+     * station's "Următoarea stație" button is showing.
+     */
     val audioFinished: Boolean = false,
     /** How far into the station's audio the visitor got, in seconds. */
     val audioSeconds: Int = 0,

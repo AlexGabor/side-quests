@@ -8,7 +8,7 @@
 -->
 <resources>
     <!-- Title screen -->
-    <string name="title_wordmark">SUMAR</string>
+    <string name="title_wordmark">Sună Acum!</string>
     <string name="title_subtitle">(1000 DE SEMNE)</string>
     <string name="title_start">START</string>
     <!-- Figma still says CREDITS in English; ECHIPA or CREDITE are the Romanian candidates. -->
@@ -39,13 +39,56 @@
     <string name="station_title_5">Stație 5</string>
     <string name="station_title_6">Stație 6</string>
     <string name="station_title_7">Stație 7</string>
+    <!-- The names on the stations' tags (station_tag_N.png), read out by screen readers. -->
+    <string name="station_name_1">Cristina</string>
+    <string name="station_name_2">Maria</string>
+    <string name="station_name_3">Olivia</string>
+    <string name="station_name_4">Ana</string>
+    <string name="station_name_5">Elena</string>
+    <string name="station_name_6">Ioana</string>
+    <string name="station_name_7">Alessia</string>
 
     <!-- Journey: post-audio button - placeholder -->
     <string name="post_audio_next">Următoarea stație</string>
     <string name="post_audio_finish">Încheie traseul</string>
 
-    <!-- Credits -->
+    <!--
+        Credits, as sent by the team in "Generic cu parteneri.docx" (2026-12-13), in the same order.
+        "Cu: actorii:" is shown as "Actorii" (Oana), and the typo "National" is "Național".
+    -->
     <string name="credits_title">ECHIPA</string>
+    <string name="credits_show_title">SUNĂ ACUM</string>
+    <string name="credits_author">De Mihaela Michailov</string>
+    <string name="credits_cast_label">Actorii</string>
+    <string name="credits_cast_1">Florin Aioane</string>
+    <string name="credits_cast_2">Cristina Bordeanu</string>
+    <string name="credits_cast_3">Alex Călin</string>
+    <string name="credits_cast_4">Tudor Călin</string>
+    <string name="credits_cast_5">Anastasia Dade</string>
+    <string name="credits_cast_6">Paula Dunker</string>
+    <string name="credits_cast_7">Florina Gleznea</string>
+    <string name="credits_cast_8">Olimpia Mălai</string>
+    <string name="credits_cast_9">Katia Pascariu</string>
+    <string name="credits_cast_10">Mihaela Rădescu</string>
+    <string name="credits_cast_11">Teodora Zaharia</string>
+    <string name="credits_sound_label">Sound design și muzică</string>
+    <string name="credits_sound">Andrei Pop</string>
+    <string name="credits_app_label">Programator aplicație</string>
+    <string name="credits_app">Oana Topan</string>
+    <string name="credits_director_label">Regia artistică</string>
+    <string name="credits_director">Ilinca Stihi</string>
+    <string name="credits_producer_label">Producător</string>
+    <string name="credits_producer">Katia Pascariu</string>
+    <string name="credits_radio_theatre">Teatrul Național Radiofonic</string>
+    <string name="credits_production">Producție ADO 2026</string>
+    <string name="credits_funding">Un proiect co-finanțat de AFCN</string>
+    <string name="credits_partners_label">Parteneri</string>
+    <string name="credits_partner_1">Asociația ANAIS</string>
+    <string name="credits_partner_2">Centrul Filia</string>
+    <string name="credits_partner_3">Feminism România</string>
+    <string name="credits_partner_4">Centrul pentru Politicile Egalității de Șanse (Facultatea de Științe Politice, Universitatea București)</string>
+    <string name="credits_partner_5">Teatrul Național Radiofonic</string>
+    <string name="credits_partner_6">Centrul de Teatru Educațional Replika</string>
 
     <!-- Screen-reader labels -->
     <string name="cd_back">Înapoi</string>

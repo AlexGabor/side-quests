@@ -66,9 +66,8 @@ import org.jetbrains.compose.resources.stringResource
 private const val ExpandMillis = 250
 
 /**
- * "Anunțuri": recorded announcements, newest first. Tapping one opens its player and text under
- * its date and time. Only one is open at a time and only one can play; [AnnouncementsState] has
- * the rules.
+ * "Anunțuri": recorded announcements. Tapping one opens its player and text under its title.
+ * Only one is open at a time and only one can play; [AnnouncementsState] has the rules.
  *
  * On the same night sky as the title screen and the intro: the heading in the top bar's station
  * label, and the list under it. No Figma frame yet.
@@ -80,7 +79,7 @@ private const val ExpandMillis = 250
 fun AnnouncementsScreen(
     audioPlayers: AudioPlayerFactory,
     onBackClick: () -> Unit,
-    announcements: List<Announcement> = FakeAnnouncements,
+    announcements: List<Announcement> = AllAnnouncements,
 ) {
     val player = rememberAudioPlayer(audioPlayers)
     val state = rememberAnnouncementsState(player)
@@ -88,7 +87,7 @@ fun AnnouncementsScreen(
 
     val listState = rememberLazyListState()
     // If an announcement opens past the bottom of the screen, scroll just far enough to show all
-    // of it once it has finished opening, but never so far that its date leaves the top.
+    // of it once it has finished opening, but never so far that its title leaves the top.
     LaunchedEffect(state.expandedId) {
         val index = announcements.indexOfFirst { it.id == state.expandedId }
         if (index < 0) return@LaunchedEffect
@@ -148,7 +147,7 @@ private fun PauseWhileOffScreen(player: AudioPlayer) {
 }
 
 /**
- * One announcement: its date and time in a station label, like the buttons, since tapping it opens
+ * One announcement: its title in a station label, like the buttons, since tapping it opens
  * it. It opens onto a white box, like the intro's, holding the player and the text under it. The
  * player comes first so play/pause stays next to where the visitor tapped, however long the text
  * is.
@@ -180,7 +179,7 @@ private fun AnnouncementItem(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = announcement.dateTime,
+                text = announcement.title,
                 style = SumarTheme.typography.body,
                 color = SumarTheme.colors.onLabel,
                 modifier = Modifier.weight(1f),
@@ -210,12 +209,19 @@ private fun AnnouncementItem(
                     onPlayPauseClick = onPlayPauseClick,
                     modifier = Modifier.padding(start = 4.dp, end = ReadingBoxPadding),
                 )
-                Text(
-                    text = announcement.text,
-                    style = SumarTheme.typography.reading,
-                    color = SumarTheme.colors.content,
+                // One Text per paragraph, 16dp apart, like the intro's.
+                Column(
                     modifier = Modifier.padding(horizontal = ReadingBoxPadding),
-                )
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    announcement.text.lines().forEach { paragraph ->
+                        Text(
+                            text = paragraph,
+                            style = SumarTheme.typography.reading,
+                            color = SumarTheme.colors.content,
+                        )
+                    }
+                }
             }
         }
     }
@@ -240,8 +246,6 @@ private fun AnnouncementPlayer(
         // Only reachable once this track is loaded: until then its length is 0 and the knob is inert.
         onSeek = { seconds -> player.seekTo(seconds * 1000L) },
         modifier = modifier,
-        // White wouldn't show on the white box: a pale teal, the player's colour faded.
-        trackColor = SumarTheme.colors.secondaryAction.copy(alpha = 0.25f),
     )
 }
 
@@ -256,7 +260,7 @@ private fun AnnouncementsScreenPreview() {
 @Preview
 @Composable
 private fun OpenAnnouncementPreview() {
-    val announcement = FakeAnnouncements.first()
+    val announcement = AllAnnouncements.first()
     val player = remember { PreviewAudioPlayer().apply { load(announcement.audio, startAtMillis = 84_000) } }
     SumarTheme {
         AnnouncementItem(

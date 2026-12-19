@@ -21,7 +21,8 @@ import kotlinx.coroutines.flow.filter
 /**
  * The Audio Bar for one station, playing [track] through [player].
  *
- * - Loads the track paused at [startAtSeconds] (the saved place). It waits for a play tap.
+ * - Loads the track paused at [startAtSeconds] (the saved place). The journey starts it once the
+ *   station's toy has appeared; the visitor can also tap play before that.
  * - Reports the current second through [onPositionChange], so the journey can be saved.
  * - Calls [onCompleted] when the track ends, or when the visitor taps ⏭.
  * - Jumps when the visitor drags the knob or taps the progress line. Playing or paused stays as it

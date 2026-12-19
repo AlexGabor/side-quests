@@ -30,9 +30,9 @@ import com.oanatopan.artproject.design.theme.title_wordmark
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The app's title screen: wordmark, subtitle, and actions over the full-bleed constellation map
- * ("Harta Mama Noastra", [SkyBackground]), the same image the journey screens travel across and
- * the same sky as the intro, announcements and credits.
+ * The app's title screen: wordmark, subtitle, and actions over the full-bleed night sky
+ * ([SkyBackground], the main-screen art), the same sky as the intro, announcements and credits.
+ * The journey screens travel across their own map, with the stations.
  *
  * With no journey saved, the actions are Figma's START and CREDITS. With one saved ([resumeAt]
  * is the title of the station it stopped at), START gives way to CONTINUĂ on the same large
@@ -48,9 +48,8 @@ import org.jetbrains.compose.resources.stringResource
  *
  * Positions below are exact values read from the Figma dev-mode connector: the wordmark sits
  * 61dp below the (real, OS-drawn) status bar rather than being vertically centered, and the
- * buttons are pinned to the bottom of the screen with a 38dp gap between them. The landscape map
- * is scaled to the screen's height and centred, which frames Stație 3 and 4 between the wordmark
- * and the buttons.
+ * buttons are pinned to the bottom of the screen with a 38dp gap between them. The sky behind
+ * them is [SkyBackground].
  */
 @Composable
 fun TitleScreen(

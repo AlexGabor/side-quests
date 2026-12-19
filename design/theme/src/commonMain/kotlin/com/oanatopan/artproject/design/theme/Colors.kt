@@ -27,8 +27,29 @@ data class Colors(
     val secondaryAction: Color = Color(0xFF5A9893),
     /** Text/icon color on top of [primaryAction] or [secondaryAction]. */
     val onAction: Color = Color(0xFFFFF2DE),
-    /** Cream background of the Audio Bar on the player screen (distinct from [background]). */
+    /**
+     * Cream of the first Audio Bar (distinct from [background]). Since the Audio Bar went black
+     * ([audioBar], 2026-12-13) it's only behind a station's "finished" panel.
+     */
     val playerBarBackground: Color = Color(0xFFFBF0DE),
+    /** Background of the journey's Audio Bar (Figma "Audio Bar & Controls", restyled 2026-12-13). */
+    val audioBar: Color = Color(0xFF000000),
+    /** On [audioBar]: the controls, the filled part of the progress line, the timestamps. */
+    val onAudioBar: Color = Color(0xFFFFFFFF),
+    /** On [audioBar]: the unfilled part of the progress line, and the knob's border. */
+    val audioBarTrack: Color = Color(0xFFB1B1B1),
+    /** On [audioBar]: the progress knob. */
+    val audioBarKnob: Color = Color(0xFFAE3FEE),
+    /**
+     * The progress line on a light surface (Figma "audio-progress-bar", the scrubber reference):
+     * the filled part, the knob, the time bubble, and the elapsed time while dragging.
+     * Figma's "Carbon / Darkest".
+     */
+    val scrubberInk: Color = Color(0xFF24262B),
+    /** The unfilled part of the line on a light surface. Figma's "Carbon Neutral/300". */
+    val scrubberTrack: Color = Color(0xFFD6D9DD),
+    /** Timestamps next to the line on a light surface. */
+    val scrubberMuted: Color = Color(0xFF72767D),
     /** Behind the night-sky map, wherever the image doesn't reach. */
     val sky: Color = Color(0xFF000000),
     /** Fill of the station-label boxes (screen titles, buttons), like the label boxes in the map art. */

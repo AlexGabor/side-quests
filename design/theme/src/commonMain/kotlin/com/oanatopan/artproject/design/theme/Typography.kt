@@ -90,9 +90,21 @@ data class Typography(
         fontSize = 16.sp,
         lineHeight = 24.sp,
     ),
-    /** Player screen elapsed/remaining timestamps — "Inter Medium" in Figma; see class doc. */
+    /**
+     * Player screen elapsed/remaining timestamps — "Inter Medium" in Figma; see class doc. The line
+     * height is Figma's 15, so the Audio Bar comes out at exactly its 164dp on every platform font.
+     */
     val timestamp: TextStyle = TextStyle(
         fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
+        lineHeight = 15.sp,
+    ),
+    /**
+     * The time in the bubble above the progress knob while it's dragged: "Inter Semi Bold" 11 in
+     * Figma. On the platform's default font, like [timestamp].
+     */
+    val timestampBubble: TextStyle = TextStyle(
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 11.sp,
     ),
 )

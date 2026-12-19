@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma "Audio Bar & Controls" → Controls → Forward (node 17:37), exported as SVG. Skips the rest of the station. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="44.171dp"
+    android:height="33.69dp"
+    android:viewportWidth="44.171"
+    android:viewportHeight="33.69">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M26.1898 12.5148C29.5232 14.4393 29.5232 19.2505 26.1898 21.175L15.9224 27.1029C12.5891 29.0274 8.42244 26.6218 8.42244 22.7728V10.917C8.42244 7.06804 12.5891 4.66242 15.9224 6.58692L26.1898 12.5148Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36.6709 12.5148C40.0042 14.4393 40.0042 19.2505 36.6709 21.175L26.4035 27.1029C23.0702 29.0274 18.9035 26.6218 18.9035 22.7728V10.917C18.9035 7.06804 23.0702 4.66242 26.4035 6.58692L36.6709 12.5148Z" />
+</vector>

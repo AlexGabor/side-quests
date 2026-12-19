@@ -19,8 +19,8 @@ import kotlin.test.assertTrue
 class AnnouncementsStateTest {
     private val player = RecordingAudioPlayer()
     private val state = AnnouncementsState(player)
-    private val first = Announcement(id = "a", dateTime = "1 decembrie 2026, 10:00", text = "Primul.", audio = AudioTrack.Station1)
-    private val second = Announcement(id = "b", dateTime = "2 decembrie 2026, 10:00", text = "Al doilea.", audio = AudioTrack.Station2)
+    private val first = Announcement(id = "a", title = "2015", text = "Primul.", audio = AudioTrack.Station1)
+    private val second = Announcement(id = "b", title = "2020", text = "Al doilea.", audio = AudioTrack.Station2)
 
     @Test
     fun openingOneWaitsForPlay() {
