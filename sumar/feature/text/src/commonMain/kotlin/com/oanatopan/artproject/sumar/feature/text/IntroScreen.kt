@@ -17,8 +17,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.oanatopan.artproject.design.theme.FontScalePreviews
 import com.oanatopan.artproject.design.theme.LabelButton
 import com.oanatopan.artproject.design.theme.LabelButtonSize
 import com.oanatopan.artproject.design.theme.ReadingBoxPadding
@@ -29,13 +29,16 @@ import com.oanatopan.artproject.design.theme.SumarTheme
 import com.oanatopan.artproject.design.theme.intro_body_1
 import com.oanatopan.artproject.design.theme.intro_body_2
 import com.oanatopan.artproject.design.theme.intro_body_3
-import com.oanatopan.artproject.design.theme.intro_body_4
 import com.oanatopan.artproject.design.theme.intro_continue
 import com.oanatopan.artproject.design.theme.intro_title
 import com.oanatopan.artproject.design.theme.readingBox
+import com.oanatopan.artproject.sumar.audio.AudioPlayerFactory
+import com.oanatopan.artproject.sumar.audio.AudioTrack
+import com.oanatopan.artproject.sumar.audio.LoopingAudio
+import com.oanatopan.artproject.sumar.audio.PreviewAudioPlayer
 import org.jetbrains.compose.resources.stringResource
 
-private val paragraphs = listOf(Res.string.intro_body_1, Res.string.intro_body_2, Res.string.intro_body_3, Res.string.intro_body_4)
+private val paragraphs = listOf(Res.string.intro_body_1, Res.string.intro_body_2, Res.string.intro_body_3)
 
 /**
  * The text page between START and Stație 1, on the same night sky as the title screen: the
@@ -44,12 +47,19 @@ private val paragraphs = listOf(Res.string.intro_body_1, Res.string.intro_body_2
  *
  * The white box is as tall as its text. If the text ever outgrows the space above the button, the
  * box stops there and its text scrolls inside it.
+ *
+ * Bucla_Statie ([AudioTrack.StationLoop]) plays on a loop for as long as the screen is shown, through
+ * a player from [audioPlayers]. It pauses while the app is off screen, and stops when the visitor
+ * leaves (back, or "Începe traseul").
  */
 @Composable
 fun IntroScreen(
+    audioPlayers: AudioPlayerFactory,
     onBackClick: () -> Unit,
     onContinueClick: () -> Unit,
 ) {
+    LoopingAudio(audioPlayers, AudioTrack.StationLoop)
+
     SkyBackground {
         Column(
             modifier = Modifier
@@ -87,16 +97,16 @@ fun IntroScreen(
                 size = LabelButtonSize.Medium,
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
-                    .padding(top = 24.dp, bottom = 58.dp),
+                    .padding(start = ReadingBoxPadding, end = ReadingBoxPadding, top = 24.dp, bottom = 58.dp),
             )
         }
     }
 }
 
-@Preview
+@FontScalePreviews
 @Composable
 private fun IntroScreenPreview() {
     SumarTheme {
-        IntroScreen(onBackClick = {}, onContinueClick = {})
+        IntroScreen(audioPlayers = PreviewAudioPlayer.Factory, onBackClick = {}, onContinueClick = {})
     }
 }

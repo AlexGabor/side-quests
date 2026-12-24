@@ -10,8 +10,6 @@ import com.oanatopan.artproject.design.theme.station_name_4
 import com.oanatopan.artproject.design.theme.station_name_5
 import com.oanatopan.artproject.design.theme.station_name_6
 import com.oanatopan.artproject.design.theme.station_name_7
-// Hidden for now (Oana, 2026-12-13): the placeholder rabbit, until the real toys arrive.
-// import com.oanatopan.artproject.design.theme.station_photo_1
 import com.oanatopan.artproject.design.theme.station_tag_1
 import com.oanatopan.artproject.design.theme.station_tag_2
 import com.oanatopan.artproject.design.theme.station_tag_3
@@ -19,17 +17,16 @@ import com.oanatopan.artproject.design.theme.station_tag_4
 import com.oanatopan.artproject.design.theme.station_tag_5
 import com.oanatopan.artproject.design.theme.station_tag_6
 import com.oanatopan.artproject.design.theme.station_tag_7
-import com.oanatopan.artproject.design.theme.station_title_1
-import com.oanatopan.artproject.design.theme.station_title_2
-import com.oanatopan.artproject.design.theme.station_title_3
-import com.oanatopan.artproject.design.theme.station_title_4
-import com.oanatopan.artproject.design.theme.station_title_5
-import com.oanatopan.artproject.design.theme.station_title_6
-import com.oanatopan.artproject.design.theme.station_title_7
+import com.oanatopan.artproject.design.theme.toy_1
+import com.oanatopan.artproject.design.theme.toy_2
+import com.oanatopan.artproject.design.theme.toy_3
+import com.oanatopan.artproject.design.theme.toy_4
+import com.oanatopan.artproject.design.theme.toy_5
+import com.oanatopan.artproject.design.theme.toy_6
+import com.oanatopan.artproject.design.theme.toy_7
 import com.oanatopan.artproject.sumar.audio.AudioTrack
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
-import kotlin.math.roundToInt
 
 /**
  * Map size in map units: 1 unit = 1dp at zoom 1. The art (`mama_noastra_HARTA`, 4500 px square,
@@ -41,23 +38,21 @@ internal const val MapWidth = 2700f
 internal const val MapHeight = 2700f
 
 /**
- * A stop on the route. [position] is the centre of its ring in the art, in map units. [title] is
- * "Stație N" (the title screen's "Ultima oprire"). [tag] is the station's name tag from the
- * designer (CRISTINA, MARIA, …), shown in the journey's top bar, and [name] is the same name for
- * screen readers. [audio] is the recording played there.
+ * A stop on the route. [position] is the centre of its ring in the art, in map units. [tag] is the station's name tag from the
+ * designer (CRISTINA, MARIA, …), shown over its ring on the journey, and [name] is the same name for
+ * screen readers and for the title screen ("Ați rămas la stația: Olivia"). [audio] is the recording played there.
  *
- * [toy] is the station's toy: a cut-out with a transparent background, drawn free on the sky with
- * no frame, at the bottom right of the ring. It appears as the story starts and goes into the
- * backpack once the story ends (`Luggage.kt`). Null draws nothing, though the animations still run
- * with their timing; no station has its real toy yet.
+ * [toy] is the station's toy (`myairbridge-Jucarii`, 2026-12-19: `0N_….png` is Stație N's): a
+ * cut-out with a transparent background, drawn free on the sky with no frame, at the bottom left of
+ * the ring. It appears once the camera has zoomed in and the name tag has popped up, and goes onto
+ * the backpack when the visitor moves on (`Luggage.kt`).
  */
 internal class Station(
-    val title: StringResource,
     val name: StringResource,
     val tag: DrawableResource,
     val position: Offset,
     val audio: AudioTrack,
-    val toy: DrawableResource? = null,
+    val toy: DrawableResource,
 )
 
 /**
@@ -68,35 +63,32 @@ internal class Station(
  */
 internal val route = listOf(
     Station(
-        Res.string.station_title_1, Res.string.station_name_1, Res.drawable.station_tag_1,
-        Offset(619f, 1291f), AudioTrack.Station1,
-        // Hidden for now (Oana, 2026-12-13): the placeholder rabbit, until the real toys arrive.
-        // Uncommented, it shows with no frame and runs the toy's animations.
-        // toy = Res.drawable.station_photo_1,
+        Res.string.station_name_1, Res.drawable.station_tag_1,
+        Offset(619f, 1291f), AudioTrack.Station1, Res.drawable.toy_1, // Iepuraș
     ),
     Station(
-        Res.string.station_title_2, Res.string.station_name_2, Res.drawable.station_tag_2,
-        Offset(994f, 1298f), AudioTrack.Station2,
+        Res.string.station_name_2, Res.drawable.station_tag_2,
+        Offset(994f, 1298f), AudioTrack.Station2, Res.drawable.toy_2, // ursuleț "I love you"
     ),
     Station(
-        Res.string.station_title_3, Res.string.station_name_3, Res.drawable.station_tag_3,
-        Offset(1217f, 1367f), AudioTrack.Station3,
+        Res.string.station_name_3, Res.drawable.station_tag_3,
+        Offset(1217f, 1367f), AudioTrack.Station3, Res.drawable.toy_3, // pistol
     ),
     Station(
-        Res.string.station_title_4, Res.string.station_name_4, Res.drawable.station_tag_4,
-        Offset(1433f, 1542f), AudioTrack.Station4,
+        Res.string.station_name_4, Res.drawable.station_tag_4,
+        Offset(1433f, 1542f), AudioTrack.Station4, Res.drawable.toy_4, // dinozaur
     ),
     Station(
-        Res.string.station_title_5, Res.string.station_name_5, Res.drawable.station_tag_5,
-        Offset(1675f, 1400f), AudioTrack.Station5,
+        Res.string.station_name_5, Res.drawable.station_tag_5,
+        Offset(1675f, 1400f), AudioTrack.Station5, Res.drawable.toy_5, // mașină de poliție
     ),
     Station(
-        Res.string.station_title_6, Res.string.station_name_6, Res.drawable.station_tag_6,
-        Offset(1857f, 1370f), AudioTrack.Station6,
+        Res.string.station_name_6, Res.drawable.station_tag_6,
+        Offset(1857f, 1370f), AudioTrack.Station6, Res.drawable.toy_6, // ceas
     ),
     Station(
-        Res.string.station_title_7, Res.string.station_name_7, Res.drawable.station_tag_7,
-        Offset(1990f, 1054f), AudioTrack.Station7,
+        Res.string.station_name_7, Res.drawable.station_tag_7,
+        Offset(1990f, 1054f), AudioTrack.Station7, Res.drawable.toy_7, // Spiderman
     ),
 )
 
@@ -108,6 +100,19 @@ internal val MetroEntry = Offset(183f, 1336f)
  * at the end of the journey, leaving the backpack behind.
  */
 internal val MetroExit = Offset(2371f, 754f)
+
+/**
+ * The metro's way to every station, from the station before (or from ring 0 to Stație 1): 30 s,
+ * whatever the distance, with the station's story already playing (Oana, 2026-12-19).
+ */
+internal const val RideMillis = 30_000
+
+/**
+ * At the last station the metro leaves alone for ring 8 while its story still plays: from 3:25 to
+ * 3:31 into Stație 7's recording (Oana, 2026-12-19). The abandoned backpack's alarm comes after.
+ */
+internal const val ExitStartMillis = 205_000L
+internal const val ExitEndMillis = 211_000L
 
 /**
  * The point on the track at [position], counted in stations: 0 is Stație 1, 2.5 is halfway from
@@ -122,14 +127,3 @@ internal fun trackPoint(position: Float): Offset {
     val passed = position.toInt()
     return lerp(route[passed].position, route[passed + 1].position, position - passed)
 }
-
-/** Longer hops take longer: 1.8–4s (S5→S6 ≈ 2.3s, S6→S7 ≈ 3.3s). */
-internal fun rideDurationMillis(from: Int): Int = hopDurationMillis(route[from + 1].position - route[from].position)
-
-/** The metro's way in from ring 0 to Stație 1, timed like a ride (≈ 3.8s). */
-internal fun entranceDurationMillis(): Int = hopDurationMillis(route[0].position - MetroEntry)
-
-/** The metro's way out from Stație 7 to ring 8, at the end, timed like a ride (4s). */
-internal fun exitDurationMillis(): Int = hopDurationMillis(MetroExit - route.last().position)
-
-private fun hopDurationMillis(hop: Offset): Int = (1200 + hop.getDistance() * 6).roundToInt().coerceIn(1800, 4000)

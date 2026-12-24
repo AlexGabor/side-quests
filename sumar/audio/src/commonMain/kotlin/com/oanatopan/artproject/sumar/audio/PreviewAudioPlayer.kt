@@ -11,16 +11,24 @@ import kotlinx.coroutines.launch
 
 /**
  * A silent [AudioPlayer] for previews: every track is [durationMillis] long and "plays" on a clock,
- * so the interactive preview behaves like the app without decoding any audio.
+ * so the interactive preview behaves like the app without decoding any audio. A looping track goes
+ * round the clock again instead of ending.
  */
 class PreviewAudioPlayer(private val durationMillis: Long = 225_000) : AudioPlayer {
     private val scope = MainScope()
     private var clock: Job? = null
+    private var looping = false
     private val mutableState = MutableStateFlow(PlaybackState())
     override val state: StateFlow<PlaybackState> = mutableState.asStateFlow()
 
-    override fun load(track: AudioTrack, startAtMillis: Long) {
+    override var volume: Float = 1f
+        set(value) {
+            field = value.coerceIn(0f, 1f)
+        }
+
+    override fun load(track: AudioTrack, startAtMillis: Long, looping: Boolean) {
         clock?.cancel()
+        this.looping = looping
         mutableState.value = PlaybackState(
             track = track,
             status = PlaybackStatus.Ready,
@@ -41,6 +49,10 @@ class PreviewAudioPlayer(private val durationMillis: Long = 225_000) : AudioPlay
             while (true) {
                 delay(PositionTickMillis)
                 val next = mutableState.value.positionMillis + PositionTickMillis
+                if (next >= durationMillis && looping) {
+                    mutableState.value = mutableState.value.copy(positionMillis = next - durationMillis)
+                    continue
+                }
                 if (next >= durationMillis) {
                     mutableState.value = mutableState.value.copy(
                         status = PlaybackStatus.Ended,

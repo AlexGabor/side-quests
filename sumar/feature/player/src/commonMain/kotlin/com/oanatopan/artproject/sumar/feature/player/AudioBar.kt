@@ -59,7 +59,8 @@ private val TimestampsSpacing = 10.dp
  * The progress line is Figma's progress scrubber ([SeekBar]): dragging the knob or tapping the line
  * calls [onSeek] with the second to jump to. While dragging, the elapsed time follows the finger.
  *
- * 164dp tall, like Figma. The 58dp bottom padding is already safe-area-aware in Figma; don't add
+ * 164dp tall, like Figma, or a little more with large text set on the phone, so don't give it a
+ * fixed height: the times would be cut off. The 58dp bottom padding is already safe-area-aware in Figma; don't add
  * safeDrawingPadding() on top of it, or the controls get pushed down and clipped.
  */
 @Composable

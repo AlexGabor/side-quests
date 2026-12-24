@@ -23,6 +23,10 @@ import platform.darwin.NSObject
  * The audio session uses the `playback` category, so the guide is heard even with the ring/silent
  * switch set to silent. Info.plist has no background-audio mode: when the app leaves the screen,
  * the journey pauses playback (see `StationAudioBar`).
+ *
+ * A looping track uses AVAudioPlayer's own `numberOfLoops = -1` (repeat until stopped), so it never
+ * calls back that it finished. Each [load] opens a new AVAudioPlayer, so the volume is kept here
+ * and handed to each one.
  */
 @OptIn(ExperimentalForeignApi::class, ExperimentalResourceApi::class)
 class IosAudioPlayer : AudioPlayer {
@@ -31,6 +35,7 @@ class IosAudioPlayer : AudioPlayer {
     private var track: AudioTrack? = null
     private var player: AVAudioPlayer? = null
     private var status = PlaybackStatus.Idle
+    private var gain = 1f
     private val mutableState = MutableStateFlow(PlaybackState())
     override val state: StateFlow<PlaybackState> = mutableState.asStateFlow()
 
@@ -51,11 +56,21 @@ class IosAudioPlayer : AudioPlayer {
         AVAudioSession.sharedInstance().setCategory(AVAudioSessionCategoryPlayback, error = null)
     }
 
-    override fun load(track: AudioTrack, startAtMillis: Long) {
+    override var volume: Float
+        get() = gain
+        set(value) {
+            gain = value.coerceIn(0f, 1f)
+            player?.volume = gain
+        }
+
+    override fun load(track: AudioTrack, startAtMillis: Long, looping: Boolean) {
         closeCurrent()
         this.track = track
         player = open(track)?.apply {
             delegate = events
+            // -1: start again at the end, until stopped. 0: play once.
+            numberOfLoops = if (looping) -1 else 0
+            volume = gain // AVAudioPlayer's own volume (this block's receiver), from ours
             prepareToPlay()
             currentTime = startAtMillis.coerceAtLeast(0) / 1000.0
         }

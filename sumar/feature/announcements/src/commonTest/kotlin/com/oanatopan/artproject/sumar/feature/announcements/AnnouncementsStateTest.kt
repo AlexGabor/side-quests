@@ -23,12 +23,12 @@ class AnnouncementsStateTest {
     private val second = Announcement(id = "b", title = "2020", text = "Al doilea.", audio = AudioTrack.Station2)
 
     @Test
-    fun openingOneWaitsForPlay() {
+    fun openingOnePlaysIt() {
         state.onItemClick(first)
 
         assertEquals("a", state.expandedId)
-        assertEquals(listOf("load Station1"), player.calls)
-        assertFalse(player.state.value.isPlaying)
+        assertEquals(listOf("load Station1", "play"), player.calls)
+        assertTrue(player.state.value.isPlaying)
     }
 
     @Test
@@ -36,16 +36,15 @@ class AnnouncementsStateTest {
         state.onItemClick(first)
 
         state.onPlayPauseClick(first)
-        assertTrue(player.state.value.isPlaying)
+        assertFalse(player.state.value.isPlaying)
 
         state.onPlayPauseClick(first)
-        assertFalse(player.state.value.isPlaying)
+        assertTrue(player.state.value.isPlaying)
     }
 
     @Test
     fun openingAnotherPausesTheFirstAndPlaysTheNewOne() {
         state.onItemClick(first)
-        state.onPlayPauseClick(first)
         player.calls.clear()
 
         state.onItemClick(second)
@@ -59,7 +58,6 @@ class AnnouncementsStateTest {
     @Test
     fun tappingTheOpenOneClosesItAndPauses() {
         state.onItemClick(first)
-        state.onPlayPauseClick(first)
 
         state.onItemClick(first)
 
@@ -85,7 +83,9 @@ private class RecordingAudioPlayer : AudioPlayer {
     private val mutableState = MutableStateFlow(PlaybackState())
     override val state: StateFlow<PlaybackState> = mutableState
 
-    override fun load(track: AudioTrack, startAtMillis: Long) {
+    override var volume: Float = 1f
+
+    override fun load(track: AudioTrack, startAtMillis: Long, looping: Boolean) {
         calls += "load $track"
         mutableState.value = PlaybackState(track = track, status = PlaybackStatus.Ready)
     }

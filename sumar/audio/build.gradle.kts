@@ -22,6 +22,8 @@ kotlin {
             // api: AudioPlayer.state is a StateFlow.
             api(libs.kotlinx.coroutines.core)
             implementation(libs.compose.components.resources)
+            // LocalLifecycleOwner, so LoopingAudio pauses while the app is off screen.
+            implementation(libs.androidx.lifecycle.runtimeCompose)
         }
         androidMain.dependencies {
             implementation(libs.androidx.media3.exoplayer)

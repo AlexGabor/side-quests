@@ -12,10 +12,8 @@ import com.oanatopan.artproject.sumar.audio.AudioPlayer
  * Which announcement is open, and what a tap does to the audio.
  *
  * Every announcement plays through the one [player], so two can never be heard at once.
- * - Nothing open: tapping one opens it, loaded and paused. Like the stations, it waits for a play
- *   tap.
- * - Another one open: tapping this one closes that one (its audio pauses) and opens this one,
- *   already playing.
+ * - Tapping a closed one opens it, already playing from the start (Oana, 2026-12-24). If another one
+ *   was open, that one closes and its audio stops.
  * - Tapping the open one closes it and pauses its audio.
  */
 @Stable
@@ -25,22 +23,14 @@ internal class AnnouncementsState(private val player: AudioPlayer) {
         private set
 
     fun onItemClick(announcement: Announcement) {
-        when (expandedId) {
-            announcement.id -> {
-                player.pause()
-                expandedId = null
-            }
-            null -> {
-                player.load(announcement.audio)
-                expandedId = announcement.id
-            }
-            else -> {
-                player.pause()
-                player.load(announcement.audio)
-                player.play()
-                expandedId = announcement.id
-            }
+        if (expandedId != null) player.pause()
+        if (announcement.id == expandedId) {
+            expandedId = null
+            return
         }
+        player.load(announcement.audio)
+        player.play()
+        expandedId = announcement.id
     }
 
     /**

@@ -5,11 +5,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -33,6 +31,9 @@ enum class LabelButtonSize(internal val horizontalPadding: Dp, internal val vert
  * A button styled like the station label at the top of the journey screen, which in turn copies
  * the label boxes of the first map art: black fill, 3dp white border, square corners, white text.
  * As wide as its label. Every button in the app is one of these.
+ *
+ * With large text set on the phone, a label too wide for the screen goes onto a second line, and
+ * shrinks only if that's not enough ([FittedText]).
  */
 @Composable
 fun LabelButton(
@@ -48,7 +49,7 @@ fun LabelButton(
             .padding(horizontal = size.horizontalPadding, vertical = size.verticalPadding),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
+        FittedText(
             text = text,
             style = when (size) {
                 LabelButtonSize.Regular -> SumarTheme.typography.buttonSmall
@@ -56,23 +57,25 @@ fun LabelButton(
                 LabelButtonSize.Large -> SumarTheme.typography.buttonLarge
             },
             color = SumarTheme.colors.onLabel,
-            maxLines = 1,
+            maxLines = 2,
         )
     }
 }
 
-/** A screen's title in a station label: the [LabelButton] look at its regular size, not clickable. */
+/**
+ * A screen's title in a station label: the [LabelButton] look at its regular size, not clickable.
+ * Always one line; it shrinks if it's too long for the space.
+ */
 @Composable
 fun TitleLabel(
     text: String,
     modifier: Modifier = Modifier,
 ) {
-    Text(
+    FittedText(
         text = text,
         style = SumarTheme.typography.buttonSmall,
         color = SumarTheme.colors.onLabel,
         maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
         modifier = modifier
             .labelBox()
             .padding(

@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
@@ -43,6 +42,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.oanatopan.artproject.design.theme.FontScalePreviews
+import com.oanatopan.artproject.design.theme.LabelButton
 import com.oanatopan.artproject.design.theme.ReadingBoxPadding
 import com.oanatopan.artproject.design.theme.Res
 import com.oanatopan.artproject.design.theme.ScreenTopBar
@@ -53,6 +54,7 @@ import com.oanatopan.artproject.design.theme.cd_collapse
 import com.oanatopan.artproject.design.theme.cd_expand
 import com.oanatopan.artproject.design.theme.labelBox
 import com.oanatopan.artproject.design.theme.readingBox
+import com.oanatopan.artproject.design.theme.title_credits
 import com.oanatopan.artproject.sumar.audio.AudioPlayer
 import com.oanatopan.artproject.sumar.audio.AudioPlayerFactory
 import com.oanatopan.artproject.sumar.audio.AudioTrack
@@ -74,11 +76,14 @@ private const val ExpandMillis = 250
  *
  * One player serves the whole screen. Leaving the screen releases it, which stops the audio. As in
  * the journey, it pauses while the app is off screen and carries on when the visitor comes back.
+ *
+ * CREDITS ([onCreditsClick]) stays at the bottom of the screen, under the list (2026-12-19).
  */
 @Composable
 fun AnnouncementsScreen(
     audioPlayers: AudioPlayerFactory,
     onBackClick: () -> Unit,
+    onCreditsClick: () -> Unit,
     announcements: List<Announcement> = AllAnnouncements,
 ) {
     val player = rememberAudioPlayer(audioPlayers)
@@ -109,12 +114,12 @@ fun AnnouncementsScreen(
             LazyColumn(
                 state = listState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                // The list scrolls under the navigation bar, and its last item can still be scrolled clear of it.
+                // The list ends above CREDITS, and its last item can be scrolled clear of it.
                 contentPadding = PaddingValues(
                     start = ReadingBoxPadding,
                     end = ReadingBoxPadding,
                     top = 16.dp,
-                    bottom = 24.dp + WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom).asPaddingValues().calculateBottomPadding(),
+                    bottom = 16.dp,
                 ),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -128,6 +133,15 @@ fun AnnouncementsScreen(
                     )
                 }
             }
+            // Same label as the title screen's CREDITS, 58dp from the bottom like the intro's
+            // button (already clear of the navigation bar).
+            LabelButton(
+                text = stringResource(Res.string.title_credits),
+                onClick = onCreditsClick,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(start = ReadingBoxPadding, end = ReadingBoxPadding, top = 8.dp, bottom = 58.dp),
+            )
         }
     }
 }
@@ -249,11 +263,11 @@ private fun AnnouncementPlayer(
     )
 }
 
-@Preview
+@FontScalePreviews
 @Composable
 private fun AnnouncementsScreenPreview() {
     SumarTheme {
-        AnnouncementsScreen(audioPlayers = PreviewAudioPlayer.Factory, onBackClick = {})
+        AnnouncementsScreen(audioPlayers = PreviewAudioPlayer.Factory, onBackClick = {}, onCreditsClick = {})
     }
 }
 

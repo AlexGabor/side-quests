@@ -21,6 +21,9 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
  *
  * It takes audio focus as speech: a phone call or another app's audio pauses it. Unplugging
  * headphones pauses it too, so the guide never suddenly plays out loud in a gallery.
+ *
+ * A looping track repeats through ExoPlayer's `REPEAT_MODE_ONE`, which queues the next round before
+ * the current one ends. The volume is ExoPlayer's own (a gain on its output).
  */
 class ExoAudioPlayer(context: Context) : AudioPlayer {
     private val exo = ExoPlayer.Builder(context)
@@ -48,10 +51,17 @@ class ExoAudioPlayer(context: Context) : AudioPlayer {
         )
     }
 
+    override var volume: Float
+        get() = exo.volume
+        set(value) {
+            exo.volume = value.coerceIn(0f, 1f)
+        }
+
     @OptIn(ExperimentalResourceApi::class)
-    override fun load(track: AudioTrack, startAtMillis: Long) {
+    override fun load(track: AudioTrack, startAtMillis: Long, looping: Boolean) {
         this.track = track
         exo.playWhenReady = false
+        exo.repeatMode = if (looping) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
         exo.setMediaItem(MediaItem.fromUri(Res.getUri(track.resourcePath)), startAtMillis.coerceAtLeast(0))
         exo.prepare()
         publish()

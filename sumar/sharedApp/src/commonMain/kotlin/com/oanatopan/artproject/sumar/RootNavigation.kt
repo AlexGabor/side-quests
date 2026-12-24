@@ -12,7 +12,7 @@ import com.oanatopan.artproject.sumar.feature.announcements.AnnouncementsScreen
 import com.oanatopan.artproject.sumar.feature.credits.CreditsScreen
 import com.oanatopan.artproject.sumar.feature.journey.JourneyProgress
 import com.oanatopan.artproject.sumar.feature.journey.JourneyScreen
-import com.oanatopan.artproject.sumar.feature.journey.stationTitle
+import com.oanatopan.artproject.sumar.feature.journey.stationName
 import com.oanatopan.artproject.sumar.feature.text.IntroScreen
 import com.oanatopan.artproject.sumar.feature.title.TitleScreen
 import kotlinx.serialization.Serializable
@@ -20,9 +20,9 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * Title → Intro → Journey → Announcements, or Title → Journey to continue a saved journey. At the
- * end of the journey (the metro leaving Stație 7 alone) the app goes to Anunțuri by itself.
- * Title → Announcements, Title → Credits and (from the last station's button) Journey →
- * Announcements are side trips that back returns from.
+ * end of the journey, once the last station's story has ended, the app goes to Anunțuri by itself.
+ * Title → Announcements, Title → Credits and Announcements → Credits are side trips that back
+ * returns from. Back from Anunțuri always goes to Title (2026-12-19).
  * `RisoNavigation` is `design:navigation`'s generic NavDisplay wrapper (not tied to the Riso theme
  * despite the name). No SUMAR deep links yet.
  */
@@ -68,13 +68,18 @@ fun RootNavigation(progressStore: ProgressStore, audioPlayers: AudioPlayerFactor
     // Intro → Journey and the end of the journey → Announcements replace the top screen, so back
     // skips past it to Title.
     val replaceTop = { next: RootDestination -> backStack[backStack.lastIndex] = next }
+    // Back to the title screen, from however deep. A second tap on the way there does nothing.
+    val goHome = {
+        while (backStack.size > 1 && backStack.last() != RootDestination.Title) backStack.removeLastOrNull()
+        if (backStack.last() != RootDestination.Title) replaceTop(RootDestination.Title)
+    }
 
     RisoNavigation(
         nav = nav,
         entryProvider = entryProvider {
             entry<RootDestination.Title> {
                 TitleScreen(
-                    resumeAt = saved.value?.let { stringResource(it.stationTitle) },
+                    resumeAt = saved.value?.let { stringResource(it.stationName) },
                     onContinueClick = { openFromTitle(RootDestination.Journey) },
                     // START, or DE LA ÎNCEPUT while a journey is saved: the saved one stays until the
                     // new one actually begins, so backing out of the intro still offers CONTINUĂ.
@@ -85,6 +90,7 @@ fun RootNavigation(progressStore: ProgressStore, audioPlayers: AudioPlayerFactor
             }
             entry<RootDestination.Intro> {
                 IntroScreen(
+                    audioPlayers = audioPlayers,
                     onBackClick = goBack,
                     onContinueClick = {
                         clearProgress() // a new journey, from Stație 1
@@ -102,10 +108,8 @@ fun RootNavigation(progressStore: ProgressStore, audioPlayers: AudioPlayerFactor
                     playEntrance = stored == null,
                     onProgressChange = saveProgress,
                     onBackClick = goBack,
-                    // The journey stays underneath; back returns to the last station's end panel.
-                    onAnnouncementsClick = { open(RootDestination.Journey, RootDestination.Announcements) },
-                    // Once the metro has left Stație 7 without the backpack: Anunțuri, in place of
-                    // Credits (product owner, 2026-12-13). Credits stays on the title screen.
+                    // Stație 7's story has ended: the end of the journey. Called by the journey
+                    // itself, with no button to tap (Oana, 2026-12-24).
                     onFinish = {
                         clearProgress() // the end of the route: nothing left to continue
                         if (backStack.last() == RootDestination.Journey) replaceTop(RootDestination.Announcements)
@@ -116,7 +120,11 @@ fun RootNavigation(progressStore: ProgressStore, audioPlayers: AudioPlayerFactor
                 CreditsScreen(onBackClick = goBack)
             }
             entry<RootDestination.Announcements> {
-                AnnouncementsScreen(audioPlayers = audioPlayers, onBackClick = goBack)
+                AnnouncementsScreen(
+                    audioPlayers = audioPlayers,
+                    onBackClick = goHome,
+                    onCreditsClick = { open(RootDestination.Announcements, RootDestination.Credits) },
+                )
             }
         },
     )

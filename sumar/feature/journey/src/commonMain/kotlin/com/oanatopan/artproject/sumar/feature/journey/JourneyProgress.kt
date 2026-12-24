@@ -20,6 +20,6 @@ data class JourneyProgress(
     val audioSeconds: Int = 0,
 )
 
-/** The station's title ("Stație 3"), e.g. to say where a saved journey picks up. */
-val JourneyProgress.stationTitle: StringResource
-    get() = route[station.coerceIn(route.indices)].title
+/** The name on the station's tag ("Olivia"), e.g. to say where a saved journey picks up. */
+val JourneyProgress.stationName: StringResource
+    get() = route[station.coerceIn(route.indices)].name

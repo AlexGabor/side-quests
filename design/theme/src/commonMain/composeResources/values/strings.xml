@@ -7,9 +7,11 @@
     Entries marked "placeholder" are working copy until the team settles the final wording.
 -->
 <resources>
+    <!-- The help-line ticker across the top of every screen; a tap opens https://anes.gov.ro/ (Oana, 2026-12-19) -->
+    <string name="helpline_ticker">Violența domestică nu este o problemă privată, iar ajutorul este la un apel distanță 0800 500 333</string>
+
     <!-- Title screen -->
     <string name="title_wordmark">Sună Acum!</string>
-    <string name="title_subtitle">(1000 DE SEMNE)</string>
     <string name="title_start">START</string>
     <!-- Figma still says CREDITS in English; ECHIPA or CREDITE are the Romanian candidates. -->
     <string name="title_credits">CREDITS</string>
@@ -17,7 +19,7 @@
     <!-- Start/Continue choice, shown instead of the title when a journey was left unfinished - placeholder -->
     <string name="resume_continue">CONTINUĂ</string>
     <string name="resume_restart">DE LA ÎNCEPUT</string>
-    <string name="resume_last_stop">Ultima oprire: %1$s</string>
+    <string name="resume_last_stop">Ați rămas la stația: %1$s</string>
 
     <!-- Announcements: the button (title screen and the last station), then the list's heading - placeholder -->
     <string name="announcements_button">ANUNȚURI</string>
@@ -26,20 +28,11 @@
     <!-- Intro (text screen after START) - placeholder -->
     <string name="intro_title">Cum funcționează</string>
     <string name="intro_body_1">Traseul are 7 stații, legate între ele ca o constelație.</string>
-    <string name="intro_body_2">La fiecare stație, apasă pe play și ascultă povestea locului.</string>
+    <string name="intro_body_2">La fiecare stație, apasă pe play și ascultă povestea.</string>
     <string name="intro_body_3">Când înregistrarea se termină, apasă „Următoarea stație” și harta te duce mai departe, pe linie, până la stația următoare.</string>
-    <string name="intro_body_4">(Text provizoriu: textul final va fi scris de echipă.)</string>
     <string name="intro_continue">Începe traseul</string>
 
-    <!-- Journey: station titles (match the labels baked into the map) -->
-    <string name="station_title_1">Stație 1</string>
-    <string name="station_title_2">Stație 2</string>
-    <string name="station_title_3">Stație 3</string>
-    <string name="station_title_4">Stație 4</string>
-    <string name="station_title_5">Stație 5</string>
-    <string name="station_title_6">Stație 6</string>
-    <string name="station_title_7">Stație 7</string>
-    <!-- The names on the stations' tags (station_tag_N.png), read out by screen readers. -->
+    <!-- Journey: the names on the stations' tags (station_tag_N.png), for screen readers and the title screen's resume_last_stop. -->
     <string name="station_name_1">Cristina</string>
     <string name="station_name_2">Maria</string>
     <string name="station_name_3">Olivia</string>
@@ -50,7 +43,6 @@
 
     <!-- Journey: post-audio button - placeholder -->
     <string name="post_audio_next">Următoarea stație</string>
-    <string name="post_audio_finish">Încheie traseul</string>
 
     <!--
         Credits, as sent by the team in "Generic cu parteneri.docx" (2026-12-13), in the same order.
@@ -99,4 +91,5 @@
     <string name="cd_seek">Poziția în înregistrare</string>
     <string name="cd_expand">Deschide</string>
     <string name="cd_collapse">Închide</string>
+    <string name="cd_helpline_open">Deschide anes.gov.ro</string>
 </resources>

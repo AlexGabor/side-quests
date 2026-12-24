@@ -22,8 +22,13 @@ import kotlinx.coroutines.launch
 interface AudioPlayer {
     val state: StateFlow<PlaybackState>
 
-    /** Replaces whatever is loaded with [track], paused at [startAtMillis]. */
-    fun load(track: AudioTrack, startAtMillis: Long = 0)
+    /**
+     * Replaces whatever is loaded with [track], paused at [startAtMillis].
+     *
+     * With [looping], the track starts again from the beginning each time it reaches the end, for
+     * as long as it plays: it never reaches [PlaybackStatus.Ended]. For the sound loops.
+     */
+    fun load(track: AudioTrack, startAtMillis: Long = 0, looping: Boolean = false)
 
     /** From the current position, or from the start if the track had ended. */
     fun play()
@@ -31,6 +36,13 @@ interface AudioPlayer {
     fun pause()
 
     fun seekTo(millis: Long)
+
+    /**
+     * How loud it plays: 0 = silent, 1 = as recorded (the default). A plain gain, so 0.5 is half
+     * the amplitude (about −6 dB). Kept from one [load] to the next. For a smooth change, see
+     * [fadeTo].
+     */
+    var volume: Float
 
     /** Frees the platform player. This instance can't be used again. */
     fun release()
@@ -57,7 +69,7 @@ enum class PlaybackStatus {
     /** Playing or paused somewhere inside the track. */
     Ready,
 
-    /** Played to the end. */
+    /** Played to the end. Never for a track loaded with `looping`. */
     Ended,
 
     /** The file is missing or can't be decoded. */

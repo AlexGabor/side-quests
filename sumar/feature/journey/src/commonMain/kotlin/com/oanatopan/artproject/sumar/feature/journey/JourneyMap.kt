@@ -13,7 +13,7 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /** Outer radius of a station ring in the art, in map units. */
-private const val RingRadius = 22f
+internal const val RingRadius = 22f
 
 /** Radius of the dark centre of a station ring in the art, in map units (measured on all nine). */
 private const val HoleRadius = 9.2f
@@ -35,11 +35,11 @@ private const val GlowReachMax = 46f
 /**
  * Draws the map with the camera on a "train" dot at [position] along the route, counted in
  * stations: 0 is Stație 1, 2.5 is halfway from Stație 3 to Stație 4, −1 is ring 0, 7 is ring 8
- * ([trackPoint]). Mid-ride the view zooms out a little. While the metro comes in from ring 0
- * ([JourneyPhase.Entering]) the camera waits at Stație 1 instead, so the train arrives from off
- * screen, and at the end it waits at Stație 7 while the metro leaves alone for ring 8
- * ([JourneyPhase.Leaving]). [closeUp] zooms in on a station while its
- * story plays (0 = today's distance, 1 = [CloseUpZoom]).
+ * ([trackPoint]). The camera rides along only on a ride ([JourneyPhase.Riding]), where mid-ride the
+ * view zooms out a little. Everywhere else it stays on the station: while the metro comes in from
+ * ring 0 ([JourneyPhase.Entering]), so the train arrives from off screen, and at the end while the
+ * metro leaves Stație 7 alone for ring 8 ([JourneyPhase.Finale]). [closeUp] zooms in on a station
+ * while its story plays (0 = today's distance, 1 = [CloseUpZoom]).
  * Plus the overlays for [phase]: the trail from the ring the train left to the train, the glow on
  * a finished station, the pulse on arrival and, after it, the light that breathes out from the
  * middle of the station while its audio is on ([stationGlow], 0 = none, 1 = fullest). Then the
@@ -68,12 +68,13 @@ internal fun DrawScope.drawJourneyMap(
     val here = route[station].position
     val train = trackPoint(position)
     val entering = phase == JourneyPhase.Entering
-    // On the way in and at the end, the camera stays on the station while the metro moves.
-    val cameraOnStation = entering || phase == JourneyPhase.Leaving
+    val riding = phase == JourneyPhase.Riding
     // How far along the ride from `station` the train is (0 when parked, and while it comes in).
-    val hop = if (phase == JourneyPhase.Riding) (position - station).coerceIn(0f, 1f) else 0f
+    val hop = if (riding) (position - station).coerceIn(0f, 1f) else 0f
     val zoom = (1f - 0.15f * sin(PI.toFloat() * hop)) * cameraZoom(closeUp)
-    val camera = MapCamera(if (cameraOnStation) here else train, zoom, size, density, bottomPanelHeight)
+    // Only a ride moves the camera; on the way in and at the end it stays on the station while the
+    // metro moves.
+    val camera = MapCamera(if (riding) train else here, zoom, size, density, bottomPanelHeight)
     val unit = camera.unit
     val origin = camera.origin
     fun screen(point: Offset) = camera.toScreen(point)
@@ -87,37 +88,44 @@ internal fun DrawScope.drawJourneyMap(
         }) { drawImage(map) }
     }
 
+    // The light from the middle of the station while its story plays, fading as it ends.
+    if (stationGlow > 0f && !entering && !riding) drawStationGlow(screen(here), unit, stationGlow)
     when (phase) {
-        JourneyPhase.Packing, JourneyPhase.Finished -> drawHalo(screen(here), 44 * unit, alpha = 0.45f)
-        JourneyPhase.Listening -> {
-            if (stationGlow > 0f) drawStationGlow(screen(here), unit, stationGlow)
-            if (arrivalPulse < 1f) {
-                drawCircle(
-                    color = Color.White.copy(alpha = 1f - arrivalPulse),
-                    radius = RingRadius * (1f + arrivalPulse) * unit,
-                    center = screen(here),
-                    style = Stroke(3 * unit),
-                )
-            }
+        // Not under the abandoned backpack's red light at the end.
+        JourneyPhase.Ending, JourneyPhase.Finished, JourneyPhase.Packing ->
+            if (luggage.alarmLight == 0f) drawHalo(screen(here), 44 * unit, alpha = 0.45f)
+        JourneyPhase.Listening -> if (arrivalPulse < 1f) {
+            drawCircle(
+                color = Color.White.copy(alpha = 1f - arrivalPulse),
+                radius = RingRadius * (1f + arrivalPulse) * unit,
+                center = screen(here),
+                style = Stroke(3 * unit),
+            )
         }
-        JourneyPhase.Entering, JourneyPhase.Riding, JourneyPhase.Leaving -> Unit
+        JourneyPhase.Entering, JourneyPhase.Riding, JourneyPhase.Finale -> Unit
     }
 
-    drawLuggage(luggage, camera, here, train, phase, hop)
+    drawLuggage(luggage, camera, here, train)
 
-    // The metro on the track: on the way in, on a ride, and leaving at the end.
-    if (phase.moving) {
+    // The metro on the track: on the way in, on a ride, and leaving Stație 7 at the end. Leaving,
+    // its trail fades once the train is off screen (from 55% of the way to ring 8), so it doesn't
+    // stay drawn across the sky after the metro has gone.
+    val trail = when (phase) {
+        JourneyPhase.Finale -> 1f - ((position - station - 0.55f) / 0.45f).coerceIn(0f, 1f)
+        else -> if (phase.metroOnTrack) 1f else 0f
+    }
+    if (trail > 0f) {
         // From the ring the train left: this station, or ring 0 on the way in. The trail
         // starts at the edge of that ring rather than across its black centre.
         val from = if (entering) MetroEntry else here
         val travelled = (train - from).getDistance()
         if (travelled > RingRadius) {
             val start = screen(from + (train - from) * (RingRadius / travelled))
-            drawLine(Color.White.copy(alpha = 0.2f), start, screen(train), 12 * unit, StrokeCap.Round)
-            drawLine(Color.White.copy(alpha = 0.9f), start, screen(train), 4 * unit, StrokeCap.Round)
+            drawLine(Color.White.copy(alpha = 0.2f * trail), start, screen(train), 12 * unit, StrokeCap.Round)
+            drawLine(Color.White.copy(alpha = 0.9f * trail), start, screen(train), 4 * unit, StrokeCap.Round)
         }
-        drawHalo(screen(train), 26 * unit, alpha = 0.6f)
-        drawCircle(Color.White, 7 * unit, screen(train))
+        drawHalo(screen(train), 26 * unit, alpha = 0.6f * trail)
+        drawCircle(Color.White.copy(alpha = trail), 7 * unit, screen(train))
     }
 }
 
