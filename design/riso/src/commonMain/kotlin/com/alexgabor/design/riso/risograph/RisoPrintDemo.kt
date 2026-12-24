@@ -53,16 +53,17 @@ import com.alexgabor.design.riso.attributes.Press
 import com.alexgabor.design.riso.attributes.RisoColors
 import com.alexgabor.design.riso.attributes.RisoPress
 import com.alexgabor.design.riso.components.Button
+import com.alexgabor.design.riso.components.RisoAnimatedVisibility
 import com.alexgabor.design.riso.components.ButtonGroup
 import com.alexgabor.design.riso.components.ButtonGroupItem
 import com.alexgabor.design.riso.risograph.inks.onRisoPaper
+import com.alexgabor.design.riso.risograph.inks.risoFadeAsAlpha
 import com.alexgabor.design.riso.risograph.inks.risoInk
 import com.alexgabor.design.riso.risograph.inks.risoKnockout
 import com.alexgabor.design.riso.risograph.inks.risoOverprint
 import com.alexgabor.design.riso.risograph.inks.RisoInk
 import com.alexgabor.design.riso.risograph.paper.RisoPaper
 import com.alexgabor.design.riso.risograph.paper.risoPaper
-import com.alexgabor.design.riso.risograph.region.risoBypass
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min
@@ -138,6 +139,7 @@ fun RisoPrintDemo(modifier: Modifier = Modifier) {
                         Artwork.Type -> TypeArtwork(press, chartInks)
                         Artwork.Intent -> IntentArtwork(paper, chartInks, amplify)
                         Artwork.Nested -> NestedArtwork(amplify)
+                        Artwork.Dissolve -> DissolveArtwork()
                     }
                 }
 
@@ -289,7 +291,7 @@ private fun InkPicker(
                         // A swatch has to show the ink you are about to pick, not the press's read
                         // of it: the fluorescents sit outside what a density separation can
                         // round-trip, so printed, pink comes back indistinguishable from burgundy.
-                        .risoBypass()
+                        // Left un-inked, it is drawn exactly as it is.
                         .background(ink.color)
                         .then(
                             if (charted) {
@@ -438,12 +440,12 @@ private fun vennCenters(count: Int, center: Offset, spread: Float): List<Offset>
 }
 
 /**
- * The same full-spectrum swatch printed and bypassed, side by side. The printed one picks up the
- * grain, the screen and the registration of its passes; the bypassed one comes through the press
+ * The same full-spectrum swatch printed and not, side by side. The printed one picks up the grain,
+ * the screen and the registration of its passes; the other is never inked, and sits on the sheet
  * untouched, as a tipped-in photograph would.
  */
 @Composable
-private fun BypassComparison(drums: List<Color>) {
+private fun PrintedComparison(drums: List<Color>) {
     val spectrum = Brush.horizontalGradient(RisoColors.inks.all.map { it.color })
 
     @Composable
@@ -461,10 +463,10 @@ private fun BypassComparison(drums: List<Color>) {
         horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
     ) {
         // The printed one is separated onto the drums it names, so a spectrum spanning the whole
-        // rack is squeezed into three inks and picks up their screen and grain; the bypassed one
-        // comes through untouched.
+        // rack is squeezed into three inks and picks up their screen and grain; the other is not
+        // inked at all, and comes through untouched.
         Swatch("printed", Modifier.risoInk(drums))
-        Swatch("risoBypass", Modifier.risoBypass(cornerRadius = 8.dp))
+        Swatch("not printed", Modifier)
     }
 }
 
@@ -474,6 +476,7 @@ private enum class Artwork(override val text: String) : ButtonGroupItem {
     Mixer("Mixer"),
     Intent("Intent"),
     Nested("Nested"),
+    Dissolve("Dissolve"),
 }
 
 /**
@@ -562,6 +565,55 @@ private fun NestedArtwork(amplify: Float) {
     }
 }
 
+/**
+ * The press run lighter and lighter until there is nothing left of it.
+ *
+ * Three things leave together, or would like to: the inked card, which thins to smaller dots; a
+ * plain fill that asks for the fade as transparency; and a plain fill that does not, and so holds
+ * full strength until the layout lets go of it. The last one is the point of the middle one.
+ */
+@Composable
+private fun DissolveArtwork() {
+    var printing by remember { mutableStateOf(true) }
+    Column(
+        modifier = Modifier.fillMaxSize().padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+    ) {
+        Button(text = if (printing) "Hide" else "Show", onClick = { printing = !printing })
+        RisoAnimatedVisibility(visible = printing) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(88.dp)
+                        .risoInk(RisoTheme.colors.content)
+                        .background(
+                            RisoTheme.colors.content.onRisoPaper(0.8f),
+                            RoundedCornerShape(12.dp),
+                        ),
+                )
+                // Not printed, so the fade has no ink of its own to thin here — it takes it as
+                // plain transparency instead.
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .risoFadeAsAlpha()
+                        .background(Color(0xFF3A7BD5), RoundedCornerShape(12.dp)),
+                )
+                // And the same fill left to itself, which stays until it is taken away.
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .background(Color(0xFF3A7BD5), RoundedCornerShape(12.dp)),
+                )
+            }
+        }
+    }
+}
+
 /** Type set in each ink, where misregistration is most visible. */
 @Composable
 private fun TypeArtwork(press: Press, inks: List<RisoInk>) {
@@ -596,7 +648,7 @@ private fun TypeArtwork(press: Press, inks: List<RisoInk>) {
                 .risoInk(RisoTheme.colors.content),
             textAlign = TextAlign.Center,
         )
-        BypassComparison(drums)
+        PrintedComparison(drums)
     }
 }
 

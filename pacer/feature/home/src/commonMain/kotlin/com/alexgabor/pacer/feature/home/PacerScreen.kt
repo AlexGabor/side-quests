@@ -1,6 +1,7 @@
 package com.alexgabor.pacer.feature.home
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
@@ -31,13 +32,16 @@ import androidx.compose.ui.unit.dp
 import com.alexgabor.design.riso.RisoTheme
 import com.alexgabor.design.riso.attributes.Body
 import com.alexgabor.design.riso.attributes.Heading1
-import com.alexgabor.design.riso.components.Icon
+import com.alexgabor.design.riso.components.FlatButton
 import com.alexgabor.design.riso.components.IconType
+import com.alexgabor.design.riso.components.Toolbar
 import com.alexgabor.design.riso.layout.WindowHeightSizeClass
 import com.alexgabor.design.riso.layout.WindowWidthSizeClass
 import com.alexgabor.design.riso.layout.computeWindowSizeClass
 import com.alexgabor.design.riso.layout.contentWidth
 import com.alexgabor.design.riso.risograph.inks.risoInk
+import com.alexgabor.lib.share.Share
+import org.koin.compose.koinInject
 
 
 private val TwoPaneMaxWidth = 1280.dp
@@ -50,7 +54,11 @@ fun PacerScreen(
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
     state: PaceCalculatorState = rememberPaceCalculatorState(),
+    share: Share = koinInject(),
 ) {
+    // Null where there is no share sheet, and the header then leaves the icon out.
+    val onShareClick = if (share.isAvailable) ({ share.text(state.shareText) }) else null
+
     val listState = rememberLazyListState()
     val leftPaneScrollState = rememberScrollState()
 
@@ -67,6 +75,7 @@ fun PacerScreen(
             PacerTwoPane(
                 state = state,
                 onSettingsClick = onSettingsClick,
+                onShareClick = onShareClick,
                 listState = listState,
                 leftPaneScrollState = leftPaneScrollState,
             )
@@ -74,6 +83,7 @@ fun PacerScreen(
             PacerSinglePane(
                 state = state,
                 onSettingsClick = onSettingsClick,
+                onShareClick = onShareClick,
                 listState = listState,
             )
         }
@@ -83,21 +93,33 @@ fun PacerScreen(
 @Composable
 private fun PacerHeader(
     onSettingsClick: () -> Unit,
+    onShareClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     SelectionContainer {
         Column(modifier.risoInk(RisoTheme.colors.content, RisoTheme.colors.accent)) {
-            Heading1(
-                text = "Pacer",
+            Toolbar(
                 modifier = Modifier.fillMaxWidth()
                     .padding(RisoTheme.dimens.screenPadding),
                 endContent = {
-                    Icon(
-                        type = IconType.Settings,
-                        onClick = onSettingsClick,
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (onShareClick != null) {
+                            FlatButton(
+                                icon = IconType.Share,
+                                onClick = onShareClick,
+                                contentDescription = "Share",
+                            )
+                        }
+                        FlatButton(
+                            icon = IconType.Settings,
+                            onClick = onSettingsClick,
+                            contentDescription = "Settings",
+                        )
+                    }
                 }
-            )
+            ) {
+                Heading1(text = "Pacer")
+            }
 
             Body(
                 text = "Tap the card you want to solve for, then scroll the other two. Pacer keeps them in sync.",
@@ -111,6 +133,7 @@ private fun PacerHeader(
 private fun BoxWithConstraintsScope.PacerSinglePane(
     state: PaceCalculatorState,
     onSettingsClick: () -> Unit,
+    onShareClick: (() -> Unit)?,
     listState: LazyListState,
 ) {
     Column(
@@ -120,6 +143,7 @@ private fun BoxWithConstraintsScope.PacerSinglePane(
     ) {
         PacerHeader(
             onSettingsClick = onSettingsClick,
+            onShareClick = onShareClick,
             modifier = Modifier.windowInsetsPadding(
                 WindowInsets.safeDrawing.only(
                     WindowInsetsSides.Top + WindowInsetsSides.Horizontal
@@ -147,6 +171,7 @@ private fun BoxWithConstraintsScope.PacerSinglePane(
 private fun BoxWithConstraintsScope.PacerTwoPane(
     state: PaceCalculatorState,
     onSettingsClick: () -> Unit,
+    onShareClick: (() -> Unit)?,
     listState: LazyListState,
     leftPaneScrollState: ScrollState,
 ) {
@@ -158,6 +183,7 @@ private fun BoxWithConstraintsScope.PacerTwoPane(
         LeftPane(
             state = state,
             onSettingsClick = onSettingsClick,
+            onShareClick = onShareClick,
             scrollState = leftPaneScrollState,
         )
 
@@ -177,6 +203,7 @@ private fun BoxWithConstraintsScope.PacerTwoPane(
 private fun RowScope.LeftPane(
     state: PaceCalculatorState,
     onSettingsClick: () -> Unit,
+    onShareClick: (() -> Unit)?,
     scrollState: ScrollState,
 ) {
     Column(
@@ -189,7 +216,14 @@ private fun RowScope.LeftPane(
             )
             .verticalScroll(scrollState)
     ) {
-        PacerHeader(onSettingsClick = onSettingsClick)
+        PacerHeader(onSettingsClick = onSettingsClick, onShareClick = onShareClick)
+
+        DistancePresets(
+            state = state,
+            modifier = Modifier.align(Alignment.End)
+                .padding(horizontal = RisoTheme.dimens.screenPadding)
+                .padding(top = RisoTheme.dimens.screenPadding),
+        )
 
         UnitSelector(
             state = state,

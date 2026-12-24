@@ -24,6 +24,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.pacer.core.settings.impl)
+            implementation(projects.lib.appstateurl.impl)
+            implementation(projects.lib.share.impl)
             implementation(projects.pacer.feature.home)
             implementation(projects.pacer.feature.settings)
             implementation(projects.design.riso)
@@ -32,8 +34,6 @@ kotlin {
             implementation(projects.lib.extension.compose)
             implementation(libs.compose.material3)
             implementation(libs.compose.components.resources)
-            implementation(libs.androidx.lifecycle.viewmodelCompose)
-            implementation(libs.androidx.lifecycle.runtimeCompose)
             api(libs.koin.core)
             implementation(libs.koin.compose)
             implementation(libs.kotlinx.serialization.core)
@@ -43,9 +43,10 @@ kotlin {
             // Only to prove the navigation keys survive a serialization round trip; the app itself
             // persists them through savedstate, not json.
             implementation(libs.kotlinx.serialization.json)
-            implementation(libs.koin.test)
             implementation(libs.kotlinx.coroutines.test)
             implementation(projects.pacer.core.settings.test)
+            implementation(projects.lib.appstateurl.test)
+            implementation(projects.lib.share.test)
         }
 
         // Composing for real needs something to render into, which on the JVM means the skiko

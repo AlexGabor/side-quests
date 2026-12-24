@@ -1,5 +1,6 @@
 package com.alexgabor.pacer
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.alexgabor.design.navigation.LocalDeepLink
 import com.alexgabor.design.riso.RisoTheme
-import com.alexgabor.extension.compose.asState
+import com.alexgabor.lib.extension.compose.asState
 import com.alexgabor.lib.launch.LaunchParameters
 import com.alexgabor.pacer.core.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
@@ -48,10 +49,12 @@ fun App(
         // Settings arrive a frame or two after launch, and the navigation below is not composed
         // until they do. Providing the deep link out here means it is simply waiting when it is.
         CompositionLocalProvider(LocalDeepLink provides deepLink) {
-            if (risoEffectsEnabled == null) {
-                Box(Modifier.fillMaxSize().background(RisoTheme.colors.paper))
-            } else {
-                RootNavigation()
+            Crossfade(targetState = risoEffectsEnabled != null) { loaded ->
+                if (loaded) {
+                    RootNavigation()
+                } else {
+                    Box(Modifier.fillMaxSize().background(RisoTheme.colors.paper))
+                }
             }
         }
     }

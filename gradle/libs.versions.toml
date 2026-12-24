@@ -1,5 +1,5 @@
 [versions]
-agp = "9.2.1"
+agp = "9.4.1"
 android-compileSdk = "37"
 android-minSdk = "33"
 android-targetSdk = "37"
@@ -8,7 +8,6 @@ androidx-activity = "1.13.0"
 androidx-appcompat = "1.7.1"
 androidx-core = "1.19.0"
 androidx-espresso = "3.7.0"
-androidx-lifecycle = "2.11.0-rc01"
 androidx-testExt = "1.3.0"
 composeMultiplatform = "1.11.1"
 datastore = "1.3.0-alpha10"
@@ -18,10 +17,15 @@ kotlin = "2.4.10"
 kotlinxCoroutines = "1.9.0"
 kotlinxSerialization = "1.7.3"
 ksp = "2.3.8"
+lifecycle = "2.11.0"
+media3 = "1.11.1"
 material3 = "1.11.0-alpha07"
 media3 = "1.11.1"
 navigation3 = "1.1.1"
 okio = "3.17.0"
+playPublisher = "4.1.1"
+room = "3.0.3"
+sqlite = "2.7.1"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
@@ -47,14 +51,19 @@ junit = { module = "junit:junit", version.ref = "junit" }
 koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
 koin-compose = { module = "io.insert-koin:koin-compose", version.ref = "koin" }
 koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
-koin-test = { module = "io.insert-koin:koin-test", version.ref = "koin" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlin-testJunit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
 kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "kotlinxSerialization" }
+androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "lifecycle" }
+media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "media3" }
+media3-session = { module = "androidx.media3:media3-session", version.ref = "media3" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
+room-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room" }
+room-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room" }
+sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
 
 # Dependencies of the included build-logic
 android-tools-common = { group = "com.android.tools", name = "common", version.ref = "androidTools" }
@@ -74,10 +83,15 @@ composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "composeMul
 kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+playPublisher = { id = "com.github.triplet.play", version.ref = "playPublisher" }
+room = { id = "androidx.room3", version.ref = "room" }
 
 # Convention Plugins
 sidequests-android-app = { id = "sidequests.android.app" }
+sidequests-compose-mobile-library = { id = "sidequests.compose.mobile.library" }
 sidequests-compose-multiplatform-library = { id = "sidequests.compose.multiplatform.library" }
 sidequests-desktop-app = { id = "sidequests.desktop.app" }
+sidequests-mobile-library = { id = "sidequests.mobile.library" }
 sidequests-multiplatform-library = { id = "sidequests.multiplatform.library" }
 sidequests-web-app = { id = "sidequests.web.app" }

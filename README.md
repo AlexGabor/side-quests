@@ -6,7 +6,8 @@ This KMP project is meant to be a collection of apps that I use.
 
 A custom theme, inspired by risograph printing. The theme provides a paper-like surface, and ink 
 drums. Each ink pass has an alignment "error", which is amplified for effect in this case.
-That's why the colors are not aligned in the example below.
+That's why the colors are not aligned in the example below. See the [Riso README](design/riso/README.md)
+for how to use it.
 
 <table>
   <tr>
@@ -29,3 +30,4 @@ A bad way of generating the Pacer Icon.
 A Bucharest-metro-themed audio guide, matching the "SUMAR" Figma design. Title screen, a
 metro-map player screen, and a credits screen — scaffolded so far for Android and iOS; the real
 audio playback and the map artwork itself still need to land.
+See the [Pacer README](pacer/README.md).

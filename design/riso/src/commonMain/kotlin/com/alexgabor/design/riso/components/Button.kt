@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -18,6 +19,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -40,14 +43,52 @@ fun Button(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    ButtonContainer(onClick = onClick, modifier = modifier, padding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)) {
+        Text(
+            text = text,
+            textStyle = RisoTheme.typography.body,
+            color = RisoTheme.colors.paper,
+            modifier = Modifier.risoKnockout(),
+        )
+    }
+}
+
+/** A [Button] showing [icon], knocked out of the fill like the text of the text button. */
+@Composable
+fun Button(
+    icon: IconType,
+    contentDescription: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ButtonContainer(onClick = onClick, modifier = modifier, padding = PaddingValues(12.dp)) {
+        Icon(
+            type = icon,
+            contentDescription = contentDescription,
+            color = RisoTheme.colors.paper,
+            modifier = Modifier.risoKnockout(),
+        )
+    }
+}
+
+/** [Button]'s fill: the accent variant mixed over the accent. */
+internal fun buttonFill(accent: Color, accentVariant: Color): RisoMix = RisoMix(
+    accentVariant to .7f,
+    accent to .7f,
+    unprinted = accent,
+)
+
+@Composable
+internal fun ButtonContainer(
+    onClick: () -> Unit,
+    modifier: Modifier,
+    padding: PaddingValues,
+    shape: Shape = RisoTheme.shapes.standardShape,
+    fill: RisoMix = buttonFill(RisoTheme.colors.accent, RisoTheme.colors.accentVariant),
+    content: @Composable () -> Unit,
+) {
     var pressed by remember { mutableStateOf(false) }
     val offset by animateFloatAsState(targetValue = if (pressed) 0f else 2f)
-    val colors = RisoTheme.colors
-    val fill = RisoMix(
-        colors.inks.fluorescentPink to .7f,
-        colors.inks.purple to .7f,
-        unprinted = colors.accent,
-    )
     val risoEffectsEnabled = LocalRisoEffectsEnabled.current
 
     Box(
@@ -73,15 +114,10 @@ fun Button(
                 translationY = (2-offset) * 1.dp.toPx()
             }
             .risoInk(fill, offsetScale = offset)
-            .background(fill.color(), shape = RisoTheme.shapes.standardShape)
-            .padding(horizontal = 24.dp, vertical = 12.dp),
+            .background(fill.color(), shape = shape)
+            .padding(padding),
     ) {
-        Text(
-            text = text,
-            textStyle = RisoTheme.typography.body,
-            color = RisoTheme.colors.paper,
-            modifier = Modifier.risoKnockout(),
-        )
+        content()
     }
 }
 
@@ -112,6 +148,14 @@ private fun ButtonPreview() {
                 Button(
                     text = "Button $counter",
                     onClick = { counter += 1 },
+                )
+            }
+            item {
+                Button(
+                    icon = IconType.Play,
+                    contentDescription = "Play",
+                    onClick = { counter += 1 },
+                    modifier = Modifier.padding(top = 16.dp),
                 )
             }
         }

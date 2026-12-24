@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -126,11 +127,131 @@ class LaunchParametersTest {
     }
 
     @Test
+    fun writesAQueryStringInTheOrderGiven() {
+        val parameters = LaunchParameters(mapOf("distance" to "21.10", "pace" to "5:00"))
+
+        // `:` stays as written: a url reader has no trouble with it, and a person reads it easier.
+        assertEquals("distance=21.10&pace=5:00", parameters.toQueryString())
+    }
+
+    @Test
+    fun aWrittenQueryStringReadsBackAsTheSameParameters() {
+        val parameters = LaunchParameters(
+            mapOf(
+                "name" to "half marathon",
+                "a&b" to "c=d",
+                "effort" to "100%",
+                "plus" to "a+b",
+                "where" to "?here#there",
+                "emoji" to "café 🏃",
+            ),
+        )
+
+        assertEquals(parameters, LaunchParameters.ofQueryString(parameters.toQueryString()))
+    }
+
+    @Test
+    fun formatsDurationsTheWayTheyAreRead() {
+        assertEquals("5:00", LaunchParameters.formatDuration(5.minutes))
+        assertEquals("0:45", LaunchParameters.formatDuration(45.seconds))
+        assertEquals("59:59", LaunchParameters.formatDuration(59.minutes + 59.seconds))
+        assertEquals("1:45:30", LaunchParameters.formatDuration(1.hours + 45.minutes + 30.seconds))
+        assertEquals("26:00:00", LaunchParameters.formatDuration(26.hours))
+    }
+
+    @Test
+    fun formatsDurationsToTheNearestSecond() {
+        assertEquals("5:00", LaunchParameters.formatDuration(4.minutes + 59.6.seconds))
+        assertEquals("5:00", LaunchParameters.formatDuration(5.minutes + 0.4.seconds))
+    }
+
+    @Test
+    fun formatsDurationsToAFractionOfASecond() {
+        assertEquals("5:41.27", LaunchParameters.formatDuration(5.minutes + 41.273.seconds, fractionDigits = 2))
+        assertEquals("5:41.3", LaunchParameters.formatDuration(5.minutes + 41.273.seconds, fractionDigits = 1))
+        assertEquals("2:00:00.5", LaunchParameters.formatDuration(2.hours + 0.5.seconds, fractionDigits = 2))
+        assertEquals("166:40:00", LaunchParameters.formatDuration(166.hours + 40.minutes, fractionDigits = 2))
+    }
+
+    @Test
+    fun dropsTrailingZerosAndThePointWithThem() {
+        assertEquals("4:13:12", LaunchParameters.formatDuration(4.hours + 13.minutes + 12.seconds, fractionDigits = 2))
+        assertEquals("0:00", LaunchParameters.formatDuration(0.seconds, fractionDigits = 2))
+        assertEquals("0:12.5", LaunchParameters.formatDuration(12.5.seconds, fractionDigits = 2))
+        assertEquals("0:12.05", LaunchParameters.formatDuration(12.05.seconds, fractionDigits = 2))
+    }
+
+    @Test
+    fun aFractionCarriesIntoTheNextSecond() {
+        assertEquals("1:00", LaunchParameters.formatDuration(59.996.seconds, fractionDigits = 2))
+        assertEquals("1:00:00", LaunchParameters.formatDuration(59.minutes + 59.996.seconds, fractionDigits = 2))
+    }
+
+    @Test
+    fun aDurationFormattedToAFractionReadsBackToTheSameSpelling() {
+        for (spelling in listOf("5:41.27", "0:00.5", "4:13:12", "1:02:03.09")) {
+            val parsed = LaunchParameters(mapOf("d" to spelling)).duration("d")!!
+
+            assertEquals(spelling, LaunchParameters.formatDuration(parsed, fractionDigits = 2))
+        }
+    }
+
+    @Test
+    fun aFormattedDurationReadsBackAsTheSameDuration() {
+        for (value in listOf(0.seconds, 5.minutes + 30.seconds, 4.hours + 13.minutes + 12.seconds)) {
+            val parameters = LaunchParameters(mapOf("d" to LaunchParameters.formatDuration(value)!!))
+
+            assertEquals(value, parameters.duration("d"))
+        }
+    }
+
+    @Test
+    fun refusesToFormatADurationThatCannotBeRead() {
+        assertNull(LaunchParameters.formatDuration(-5.seconds))
+        assertNull(LaunchParameters.formatDuration(Duration.INFINITE))
+    }
+
+    @Test
     fun readsEnumsByNameIgnoringCase() {
         val parameters = LaunchParameters(mapOf("a" to "miles", "b" to "Furlongs"))
 
         assertEquals(Unit.Miles, parameters.enum<Unit>("a"))
         assertNull(parameters.enum<Unit>("b"))
         assertNull(parameters.enum<Unit>("missing"))
+    }
+
+    @Test
+    fun readsTheHostOfACustomSchemeUrlAsTheScreen() {
+        assertEquals(
+            mapOf("screen" to "settings"),
+            LaunchParameters.ofUrl("pacer://settings").asMap(),
+        )
+        assertEquals(
+            mapOf("screen" to "pacer", "distance" to "21.10"),
+            LaunchParameters.ofUrl("pacer://pacer/?distance=21.10#top").asMap(),
+        )
+    }
+
+    @Test
+    fun letsTheQueryOverrideTheHost() {
+        assertEquals(
+            mapOf("screen" to "settings"),
+            LaunchParameters.ofUrl("pacer://pacer?screen=settings").asMap(),
+        )
+    }
+
+    @Test
+    fun ignoresTheHostOfAWebUrl() {
+        assertEquals(
+            mapOf("distance" to "10"),
+            LaunchParameters.ofUrl("https://pacer.alexgabor.com/?distance=10").asMap(),
+        )
+        assertTrue(LaunchParameters.ofUrl("https://pacer.alexgabor.com/").isEmpty)
+    }
+
+    @Test
+    fun readsNothingFromNoUrl() {
+        assertTrue(LaunchParameters.ofUrl(null).isEmpty)
+        assertTrue(LaunchParameters.ofUrl(" ").isEmpty)
     }
 }

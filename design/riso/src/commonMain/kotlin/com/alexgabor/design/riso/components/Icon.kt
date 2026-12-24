@@ -24,37 +24,34 @@ import com.alexgabor.design.riso.RisoTheme
 enum class IconType {
     Back,
     Settings,
+    Share,
+    Play,
+    Pause,
+    Rewind10,
+    Forward10,
+    Chapters,
+    Speed,
+    Add,
+    Search,
+    Close,
 }
 
 @OptIn(ExperimentalFoundationStyleApi::class)
 @Composable
 fun Icon(
     type: IconType,
-    onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    contentDescription: String? = null,
+    color: Color = RisoTheme.colors.content,
 ) {
-    val colors = RisoTheme.colors
     val dimens = RisoTheme.dimens
-    val interactionSource = remember { MutableInteractionSource() }
-    val styleState = remember { MutableStyleState(interactionSource) }
 
     Image(
         painter = rememberVectorPainter(
-            rememberIconVector(type, dimens.iconSize, dimens.lineWidth, colors.content)
+            rememberIconVector(type, dimens.iconSize, dimens.lineWidth, color)
         ),
-        contentDescription = null,
+        contentDescription = contentDescription,
         modifier = modifier.size(dimens.iconSize)
-            .clickable(
-                onClick = { onClick?.invoke() },
-                enabled = onClick != null,
-                interactionSource = interactionSource,
-                indication = null,
-            )
-            .styleable(styleState) {
-                hovered {
-                    background(colors.content.copy(alpha = 0.25f))
-                }
-            },
     )
 }
 
@@ -94,4 +91,14 @@ private fun rememberIconVector(
 private fun IconType.paths() = when (this) {
     IconType.Back -> BackIconPaths
     IconType.Settings -> SettingsIconPaths
+    IconType.Share -> ShareIconPaths
+    IconType.Play -> PlayIconPaths
+    IconType.Pause -> PauseIconPaths
+    IconType.Rewind10 -> Rewind10IconPaths
+    IconType.Forward10 -> Forward10IconPaths
+    IconType.Chapters -> ChaptersIconPaths
+    IconType.Speed -> SpeedIconPaths
+    IconType.Add -> AddIconPaths
+    IconType.Search -> SearchIconPaths
+    IconType.Close -> CloseIconPaths
 }

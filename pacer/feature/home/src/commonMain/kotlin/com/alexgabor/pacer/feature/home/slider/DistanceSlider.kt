@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import com.alexgabor.design.riso.attributes.Body
 import com.alexgabor.design.riso.components.track.Track
 import com.alexgabor.design.riso.components.track.TrackAlignment
-import com.alexgabor.design.riso.components.track.TrackSate
+import com.alexgabor.design.riso.components.track.TrackState
 import com.alexgabor.pacer.feature.home.twoDigits
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -28,13 +28,23 @@ internal fun rememberDistanceSliderState(): DistanceSliderState = remember { Dis
  * number onto the rulers and how to read one back off them.
  */
 class DistanceSliderState(
-    internal val wholeTrackState: TrackSate<Int> = TrackSate((0..MaxWhole).toList(), subdivisions = 1),
-    internal val fractionTrackState: TrackSate<Int> = TrackSate((0..100 step 5).toList(), subdivisions = 5),
+    internal val wholeTrackState: TrackState<Int> = TrackState((0..MaxWhole).toList(), subdivisions = 1),
+    internal val fractionTrackState: TrackState<Int> = TrackState((0..100 step 5).toList(), subdivisions = 5),
 ) {
-    internal val tracks: List<TrackSate<Int>> get() = listOf(wholeTrackState, fractionTrackState)
+    internal val tracks: List<TrackState<Int>> get() = listOf(wholeTrackState, fractionTrackState)
 
     val isUserScrolling: Boolean
         get() = wholeTrackState.isUserScrolling || fractionTrackState.isUserScrolling
+
+    /** True while a fling let go of by [interruptUserScroll] is still being taken over. */
+    val isInterrupted: Boolean
+        get() = wholeTrackState.isInterrupted || fractionTrackState.isInterrupted
+
+    /** Lets go of a fling the user left running on either ruler; see [TrackState.interruptUserScroll]. */
+    fun interruptUserScroll() {
+        wholeTrackState.interruptUserScroll()
+        fractionTrackState.interruptUserScroll()
+    }
 
     /**
      * What the two rulers currently read, in whatever unit the caller is showing. The fraction
@@ -55,16 +65,14 @@ class DistanceSliderState(
         /** The furthest hundredth the two rulers can jointly show. */
         const val MaxTicks = MaxWhole * 100 + 99
 
-        /**
-         * This distance on the rulers' grid, in hundredths, and *not* clamped to it — a caller
-         * comparing against [MaxTicks] is how the readout knows to say `>` instead of `=`.
-         */
+        /** This distance on the rulers' grid, in hundredths, and *not* yet clamped to it. */
         fun ticks(value: Double): Int =
             if (value.isNaN() || !value.isFinite()) 0 else (value * 100).roundToInt()
 
         /**
-         * The single quantiser. Ruler and readout both go through it, so they cannot disagree, and
-         * the float noise of a km-to-miles-and-back trip lands on the same line either way.
+         * Where the rulers rest for this distance: the nearest hundredth, parked at an end when the
+         * distance is past it. The card is finer — see [PaceCalculatorState.displayedDistance] — so
+         * the two can differ in the last digits, but the ruler is always the card rounded.
          */
         fun hundredths(value: Double): Int = ticks(value).coerceIn(0, MaxTicks)
     }

@@ -63,6 +63,17 @@ class LaunchParameters(private val values: Map<String, String>) {
         return enumValues<E>().firstOrNull { it.name.equals(name, ignoreCase = true) }
     }
 
+    /**
+     * `"a=1&b=2"`, in the order the map holds them, which [ofQueryString] reads back as these same
+     * parameters.
+     *
+     * No leading `?` or `#`: which of the two it goes after is the caller's choice.
+     */
+    fun toQueryString(): String =
+        values.entries.joinToString("&") { (name, value) ->
+            "${name.percentEncoded()}=${value.percentEncoded()}"
+        }
+
     override fun equals(other: Any?): Boolean =
         this === other || (other is LaunchParameters && values == other.values)
 
@@ -74,6 +85,39 @@ class LaunchParameters(private val values: Map<String, String>) {
         val Empty = LaunchParameters(emptyMap())
 
         private val POSITION_MULTIPLIERS = doubleArrayOf(1.0, 60.0, 3600.0)
+
+        private val POWERS_OF_TEN = longArrayOf(1, 10, 100, 1000)
+
+        /**
+         * [value] the way [duration] reads it: `"5:30"` under an hour, `"1:45:30"` from one up.
+         *
+         * Rounded to whole seconds, which is as fine as anything a runner writes by hand, or to
+         * [fractionDigits] places of a second — `"5:41.27"` — for a caller that shows that much.
+         * Trailing zeros are dropped, and the point with them, so a whole second is still written
+         * `"6:00"`. Rounded before it is split, so `59.996` seconds carries to `"1:00"`. Null for
+         * what [duration] would refuse — a negative or infinite duration has no spelling.
+         */
+        fun formatDuration(value: Duration, fractionDigits: Int = 0): String? {
+            if (!value.isFinite() || value < Duration.ZERO) return null
+            require(fractionDigits in 0..3) { "Durations are held to the millisecond" }
+
+            val perSecond = POWERS_OF_TEN[fractionDigits]
+            val grain = 1000 / perSecond
+            val units = (value.inWholeMilliseconds + grain / 2) / grain
+            val seconds = units / perSecond
+            val fraction = (units % perSecond).toString().padStart(fractionDigits, '0').trimEnd('0')
+            val hours = seconds / 3600
+            val minutes = (seconds % 3600) / 60
+            val secondsPart = (seconds % 60).twoDigits() + if (fraction.isEmpty()) "" else ".$fraction"
+
+            return if (hours > 0) {
+                "$hours:${minutes.twoDigits()}:$secondsPart"
+            } else {
+                "$minutes:$secondsPart"
+            }
+        }
+
+        private fun Long.twoDigits(): String = toString().padStart(2, '0')
 
         /**
          * Parses `"?a=1&b=2"`, `"a=1&b=2"` or a whole URL.
@@ -99,8 +143,70 @@ class LaunchParameters(private val values: Map<String, String>) {
 
             return if (values.isEmpty()) Empty else LaunchParameters(values)
         }
+
+        /**
+         * What a url the app was opened with asks for.
+         *
+         * The host of a custom-scheme url names a screen, so `pacer://settings` works without a
+         * query string; the query is read on top of it and wins, so `?screen=` still decides. An
+         * http(s) url is an app link, whose host is the website's domain rather than a screen, so
+         * there the screen can only come from the query, the same as it does in the browser.
+         */
+        fun ofUrl(url: String?): LaunchParameters {
+            if (url.isNullOrBlank()) return Empty
+
+            val values = mutableMapOf<String, String>()
+
+            val scheme = url.substringBefore("://", missingDelimiterValue = "")
+            if (scheme.isNotEmpty() && scheme.lowercase() !in WebSchemes) {
+                val host = url.substringAfter("://")
+                    .substringBefore('/').substringBefore('?').substringBefore('#')
+                    .substringAfterLast('@').substringBefore(':')
+                    .percentDecoded()
+                if (host.isNotBlank()) values["screen"] = host
+            }
+
+            // Only what follows a `?`: a url without one has no query, and reading it whole would
+            // turn `pacer://settings` itself into a parameter.
+            if ('?' in url) values += ofQueryString(url.substringAfter('?')).asMap()
+
+            return if (values.isEmpty()) Empty else LaunchParameters(values)
+        }
+
+        private val WebSchemes = setOf("http", "https")
     }
 }
+
+/**
+ * The inverse of [percentDecoded]: everything but the unreserved characters becomes a `%XX` escape
+ * of its UTF-8 bytes.
+ *
+ * `:` is left alone too — a query may carry it as written, and escaping it would turn every
+ * `pace=5:00` into `pace=5%3A00` for no reader's benefit. `+` is escaped, because the decoder reads
+ * a bare one as a space.
+ */
+private fun String.percentEncoded(): String {
+    if (all { it.isUnescaped() }) return this
+
+    val encoded = StringBuilder(length)
+    // A character's bytes are escaped together — a surrogate pair is one character to the encoder.
+    for (byte in encodeToByteArray()) {
+        val char = (byte.toInt() and 0xFF).toChar()
+        if (char.isUnescaped()) {
+            encoded.append(char)
+        } else {
+            encoded.append('%')
+            encoded.append(HEX_DIGITS[(byte.toInt() shr 4) and 0xF])
+            encoded.append(HEX_DIGITS[byte.toInt() and 0xF])
+        }
+    }
+    return encoded.toString()
+}
+
+private const val HEX_DIGITS = "0123456789ABCDEF"
+
+private fun Char.isUnescaped(): Boolean =
+    this in 'A'..'Z' || this in 'a'..'z' || this in '0'..'9' || this in "-._~:"
 
 /**
  * Percent-decoding, plus the `+`-for-space that query strings inherited from form encoding.

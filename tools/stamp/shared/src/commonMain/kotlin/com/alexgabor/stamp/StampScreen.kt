@@ -22,6 +22,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import com.alexgabor.design.riso.risograph.paper.isSurfaceReady
+import com.alexgabor.design.riso.risograph.paper.RisoPaper
+import kotlinx.coroutines.flow.first
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -40,13 +45,14 @@ import com.alexgabor.design.riso.attributes.Heading1
 import com.alexgabor.design.riso.attributes.Heading2
 import com.alexgabor.design.riso.components.Button
 import com.alexgabor.design.riso.components.ButtonGroup
+import com.alexgabor.design.riso.components.Toolbar
 import com.alexgabor.design.riso.risograph.inks.risoInk
-import com.alexgabor.design.riso.risograph.region.risoBypass
 import com.alexgabor.stamp.icon.Content
 import com.alexgabor.stamp.icon.ICON_PRINTS
 import com.alexgabor.stamp.icon.ICON_SIDE
 import com.alexgabor.stamp.icon.IconDensity
 import com.alexgabor.stamp.icon.IconLayer
+import com.alexgabor.stamp.icon.IconMark
 import com.alexgabor.stamp.icon.IconPrint
 import com.alexgabor.stamp.icon.printOf
 import kotlinx.coroutines.launch
@@ -74,7 +80,7 @@ private val InspectorSide = 240.dp
  * [IconExporter] is handed: `record` captures a single display list, and that one recording is
  * rasterized twice — once onto the screen, once offscreen into the PNG. There is no separate export
  * render that could quietly disagree with what is displayed. Exporting is just walking the stage
- * through every print in [ICON_PRINTS].
+ * through every print in [ICON_PRINTS], for the one [IconMark] selected, into that app's directory.
  *
  * Which is also why the stage is never scaled, clipped or *constrained* by anything above it. The
  * first two would only mislead — an ancestor's transform reaches the screen but not `toImageBitmap`
@@ -90,11 +96,16 @@ fun StampScreen(
     val scope = rememberCoroutineScope()
     val capture = rememberGraphicsLayer()
 
+    var mark by remember { mutableStateOf(IconMark.entries.first()) }
     var bucket by remember { mutableStateOf(IconDensity.Xxxhdpi) }
     var staged by remember { mutableStateOf(printOf(IconLayer.Foreground, IconDensity.Xxxhdpi)) }
     var inspected by remember { mutableStateOf<ImageBitmap?>(null) }
     var status by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+
+    // Whether the stage's paper has its surface at the stage's own density. The surface loads off
+    // the frame, and a capture taken before it lands would print on flat stock.
+    var surfaceReady by remember { mutableStateOf(false) }
 
     /** Runs [block] only if nothing else is using the stage, so two captures never overlap. */
     fun onStage(block: suspend () -> Unit) {
@@ -114,6 +125,9 @@ fun StampScreen(
     /** Stages one print and reads back what it printed. */
     suspend fun stage(next: IconPrint): ImageBitmap {
         staged = next
+        // One frame to compose the new stage at its own density, then as long as its paper takes.
+        withFrameNanos {}
+        snapshotFlow { surfaceReady }.first { it }
         return capture.settled().also { inspected = it }
     }
 
@@ -128,7 +142,7 @@ fun StampScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Heading1("Stamp", Modifier.risoInk(RisoTheme.colors.content).fillMaxWidth())
+        Toolbar(Modifier.risoInk(RisoTheme.colors.content).fillMaxWidth()) { Heading1("Stamp") }
 
         // The stage sits in a box the size of the largest print, so the controls below it do not
         // jump as the prints are stepped through. Measured in the device's own density — the
@@ -145,24 +159,25 @@ fun StampScreen(
             contentAlignment = Alignment.Center,
         ) {
             // The print's scale *is* the density: 108 dp at 4x is the 432 px the xxxhdpi folder
-            // holds, and at 9.48x the 1024 px an asset catalog takes. Fixed rather than taken from
+            // holds, at 4.74x the 512 px a Play listing takes, and at 9.48x the 1024 px an asset
+            // catalog takes. Fixed rather than taken from
             // the device, because the press's dot, grain and mottle sizes are all in dp — left to
             // the device's density, the same icon would print coarser on one phone than on another.
             CompositionLocalProvider(LocalDensity provides Density(staged.scale, fontScale = 1f)) {
+                val ready = RisoPaper().isSurfaceReady()
+                SideEffect { surfaceReady = ready }
                 Box(
                     modifier = Modifier
                         .size(ICON_SIDE)
-                        // The screen is a printed page too, and the stage has its own sheet under
-                        // it. Without this window the outer press would read the layer's pixels as
-                        // ink and print them a second time, and the stage would stop matching the
-                        // PNG — which is recorded before any of that reaches it.
-                        .risoBypass()
+                        // The screen is a printed page too, but the stage is not inked by it: it
+                        // carries its own sheet, which paints over the screen's, so what is shown is
+                        // exactly the PNG — which is recorded here, before it reaches the screen.
                         .drawWithContent {
                             capture.record { this@drawWithContent.drawContent() }
                             drawLayer(capture)
                         },
                 ) {
-                    staged.layer.Content(Modifier.fillMaxSize())
+                    staged.layer.Content(mark, Modifier.fillMaxSize())
                 }
             }
         }
@@ -173,9 +188,20 @@ fun StampScreen(
             Image(
                 painter = BitmapPainter(image, filterQuality = FilterQuality.None),
                 contentDescription = "${staged.layer.text} at ${staged.sidePx} px, magnified",
-                modifier = Modifier.size(InspectorSide).risoBypass(),
+                modifier = Modifier.size(InspectorSide),
             )
         }
+
+        ButtonGroup(
+            selected = mark,
+            *IconMark.entries.toTypedArray(),
+            onSelect = { next ->
+                onStage {
+                    mark = next
+                    stage(staged)
+                }
+            },
+        )
 
         ButtonGroup(
             selected = staged.layer,
@@ -187,8 +213,9 @@ fun StampScreen(
         // and the one it opens on is the last of them, so it starts scrolled to the end rather than
         // with its own selection off the side.
         //
-        // The selection stays live while the ios layer is staged even though it changes nothing
-        // there: it is the bucket the group will come back to, not a claim about what is on stage.
+        // The selection stays live while a flat print (ios or play) is staged even though it changes
+        // nothing there: it is the bucket the group will come back to, not a claim about what is on
+        // stage.
         val buckets = rememberScrollState()
         LaunchedEffect(Unit) { buckets.scrollTo(buckets.maxValue) }
         Box(Modifier.horizontalScroll(buckets)) {
@@ -205,7 +232,7 @@ fun StampScreen(
         }
 
         Body(
-            text = "${staged.dir} · ${staged.sidePx} px · ${staged.fileName}",
+            text = "${mark.dir}/${staged.dir} · ${staged.sidePx} px · ${staged.fileName}",
             modifier = Modifier.risoInk(RisoTheme.colors.content),
         )
 
@@ -216,7 +243,7 @@ fun StampScreen(
                     var written = 0
                     ICON_PRINTS.forEach { print ->
                         exporter.write(
-                            dir = print.dir,
+                            dir = "${mark.dir}/${print.dir}",
                             fileName = print.fileName,
                             opaque = print.opaque,
                             image = stage(print),

@@ -20,12 +20,17 @@ import androidx.compose.ui.platform.LocalUriHandler
 import com.alexgabor.design.riso.RisoTheme
 import com.alexgabor.design.riso.attributes.Body
 import com.alexgabor.design.riso.attributes.Heading1
+import com.alexgabor.design.riso.attributes.Heading3
+import com.alexgabor.design.riso.attributes.RisoColors
 import com.alexgabor.design.riso.components.ButtonGroup
-import com.alexgabor.design.riso.components.Icon
+import com.alexgabor.design.riso.components.FlatButton
 import com.alexgabor.design.riso.components.IconType
 import com.alexgabor.design.riso.components.OnOff
+import com.alexgabor.design.riso.components.Toolbar
 import com.alexgabor.design.riso.layout.contentWidth
-import com.alexgabor.extension.compose.asState
+import com.alexgabor.design.riso.risograph.inks.risoFadeAsAlpha
+import com.alexgabor.design.riso.risograph.inks.risoInk
+import com.alexgabor.lib.extension.compose.asState
 import com.alexgabor.pacer.core.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -88,6 +93,8 @@ fun SettingsScreen(
             Body(
                 text = "Made by Alex Gabor ↗",
                 modifier = Modifier
+                    // Not printed, so it leaves with the screen as transparency rather than ink.
+                    .risoFadeAsAlpha()
                     .clickable(onClick = { uriHandler.openUri("https://alexgabor.com") })
                     .padding(RisoTheme.dimens.screenPadding),
             )
@@ -101,17 +108,20 @@ private fun SettingsHeader(
     modifier: Modifier = Modifier,
 ) {
     SelectionContainer(modifier) {
-        Heading1(
-            text = "Settings",
-            modifier = Modifier.fillMaxWidth()
+        Toolbar(
+            modifier = Modifier.risoInk(RisoTheme.colors.content)
+                .fillMaxWidth()
                 .padding(RisoTheme.dimens.screenPadding),
             startContent = {
-                Icon(
-                    type = IconType.Back,
+                FlatButton(
+                    icon = IconType.Back,
                     onClick = onBackClick,
+                    contentDescription = "Back"
                 )
             }
-        )
+        ) {
+            Heading1(text = "Settings")
+        }
     }
 }
 
@@ -125,9 +135,10 @@ internal fun RisoEffectSetting(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Body(
+        Heading3(
             text = "Riso effects",
             modifier = Modifier.weight(1f)
+                .risoInk(RisoColors.content)
                 .padding(vertical = RisoTheme.dimens.screenPadding),
         )
         ButtonGroup(
